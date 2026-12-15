@@ -1,0 +1,23 @@
+﻿gold_test 益生菌 148 条 / 117 对
+
+H1. 补充批益生菌样本的 (病原,疾病) 对 vs 测试集益生菌对
+  02批: 益生菌 1,274 条 / 701 对 | 与测试益生菌对交集 98
+  0916批: 益生菌 592 条 / 299 对 | 与测试益生菌对交集 98
+
+H2. 同方向信号纯度: 各训练集对测试益生菌对提供 益生菌 vs 无明确定论 信号的对比
+  base : 有益生菌信号的对 51 | 益生菌信号 90 条 vs 无明确定论信号 140 条 (噪信比 1.56)
+  all1 : 有益生菌信号的对 51 | 益生菌信号 204 条 vs 无明确定论信号 216 条 (噪信比 1.06)
+
+H3. 构成对比: 测试益生菌 vs 02/0916补充益生菌
+  测试集 疾病Top: ulcerative colitis(68), multiple sclerosis(19), rheumatoid arthritis(15), celiac disease(12), systemic lupus erythematosus(10), psoriasis(6), guillain-barré syndrome(3), uveitis(2)
+  02批   疾病Top: ulcerative colitis(320), uc(212), multiple sclerosis(76), multiple sclerosis (ms)(54), inflammatory bowel disease(54), ms(52), celiac disease(48), celiac(47)
+  0916   疾病Top: ulcerative colitis(320), multiple sclerosis(76), celiac disease(48), rheumatoid arthritis(46), systemic lupus erythematosus(36), psoriasis(17), type 1 diabetes mellitus(8), autoimmune hepatitis(5)
+  测试集 病原Top: lactobacillus(16), helicobacter pylori(7), bifidobacterium(7), lactobacillus casei(5), escherichia coli nissle 1917(5), bifidobacteria(4), bifidobacterium longum(4), lactobacillus rhamnosus(4)
+  02批   病原Top: lactobacillus(123), bifidobacterium(83), lactobacillus plantarum(50), lactobacillus rhamnosus(49), bifidobacteria(42), lactobacillus acidophilus(42), l. plantarum(40), lactobacillus casei(40)
+  0916   病原Top: lactobacillus(56), bifidobacterium(39), lactobacillus plantarum(24), lactobacillus acidophilus(21), lactobacillus casei(20), lactobacillus rhamnosus(20), bifidobacteria(19), l. plantarum(17)
+
+  02批益生菌中疾病为简称/带括号形式: 443/1274 (35%)
+    uc(212), multiple sclerosis (ms)(54), ms(52), systemic lupus erythematosus (sle)(36), ra(31), sle(31), crohn's(27)
+
+补充验证: all1 训练集中益生菌样本的疾病构成
+  all1 益生菌 1002 条 疾病Top: ulcerative colitis(249), uc(138), multiple sclerosis(80), rheumatoid arthritis(52), multiple sclerosis (ms)(40), ms(37), systemic lupus erythematosus(36), celiac disease(36)

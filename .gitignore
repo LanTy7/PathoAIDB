@@ -1,0 +1,58 @@
+# ============================================================================
+# PathoAIDB 优化版 .gitignore
+# 原则：代码/配置/文档/小样本入 Git；模型权重、大数据、训练产物、日志、缓存不入 Git
+# ============================================================================
+
+# ---- 模型权重（约 29GB）----
+Qwen3.8-27B-FP8/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# ---- 数据（约 277MB，大文件不入 Git；仅保留示例与校验清单）----
+data/*
+!data/train_example.jsonl
+!data/gold_md5.txt
+!data/test_fixed_changes.csv
+
+# ---- 训练输出 / 日志 / 监控 ----
+output/*
+!output/.gitkeep
+logs/*
+!logs/.gitkeep
+megatron_output/
+wandb/
+*.log
+events.out.tfevents.*
+
+# ---- Python / 缓存 ----
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- 环境 / 本地临时 ----
+.venv/
+venv/
+env/
+*.egg
+.conda/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ---- 敏感信息 ----
+.env
+.env.*
+*.pem
+*.key
+secrets/

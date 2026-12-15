@@ -1,0 +1,461 @@
+﻿pmid,pathogen,disease,old,new
+9882933,hepatitis c virus,Antiphospholipid Syndrome,共存案例,无明确定论
+37991304,cytomegalovirus (cmv),Anterior Uveitis,人群统计,无明确定论
+37991304,cmv,Anterior Uveitis,人群统计,转述结论
+11445013,hiv,Autoimmune Hemolytic Anemia,转述结论,无明确定论
+9949448,hepatitis c,Autoimmune Hemolytic Anemia,共存案例,无明确定论
+9546370,retroviral,Rheumatoid Arthritis,无明确定论,无法判定
+2674558,mycobacteria,Rheumatoid Arthritis,无明确定论,益生菌
+40876504,akkermansia muciniphila,Psoriasis,益生菌,无明确定论
+2166640,cmv,Posterior Uveitis,无明确定论,共存案例
+25624153,chlamydia,Reactive Arthritis,无法判定,转述结论
+25624153,chlamydia trachomatis,Reactive Arthritis,转述结论,干预验证
+6174706,measles,Multiple Sclerosis,共存案例,无明确定论
+6174706,varicella,Multiple Sclerosis,共存案例,无明确定论
+12368145,campylobacter jejuni,Guillain-Barré Syndrome,共存案例,转述结论
+16709873,streptococcal,Psoriasis,干预验证,无明确定论
+16709873,streptococcus pyogenes,Psoriasis,干预验证,无明确定论
+10622590,hepatitis c virus (hcv),Lichen Planus,转述结论,人群统计
+1698206,streptococcus pyogenes,Rheumatic Fever,机制研究,转述结论
+28871953,candida,Systemic Lupus Erythematosus,人群统计,无明确定论
+10214615,hepatitis b virus (hbv),Polyarteritis Nodosa,转述结论,人群统计
+42515579,rotavirus,Type 1 Diabetes Mellitus,转述结论,否定
+9605266,listeria monocytogenes,Ulcerative Colitis,共存案例,无明确定论
+35348038,covid-19,Guillain-Barré Syndrome,共存案例,无明确定论
+16714399,human papillomavirus,Lichen Sclerosus,共存案例,无明确定论
+16714399,hpv,Lichen Sclerosus,共存案例,无明确定论
+22623042,bacteroides,Ulcerative Colitis,无法判定,无明确定论
+22623042,clostridium,Ulcerative Colitis,无法判定,无明确定论
+22623042,enterococcus,Ulcerative Colitis,人群统计,无明确定论
+31226637,epstein-barr virus,Systemic Lupus Erythematosus,转述结论,人群统计
+31226637,toxoplasma gondii,Systemic Lupus Erythematosus,益生菌,无明确定论
+34223447,streptococcal,Rheumatic Fever,共存案例,转述结论
+6294295,cytomegalovirus (cmv),Rheumatoid Arthritis,共存案例,机制研究
+6294295,cmv,Rheumatoid Arthritis,共存案例,无明确定论
+21330164,human papilloma virus,Oral Lichen Planus,提示性关联,无明确定论
+21330164,hpv,Oral Lichen Planus,提示性关联,人群统计
+1612481,escherichia coli,Ulcerative Colitis,人群统计,无明确定论
+11358552,hepatitis c,Lichen Planus,转述结论,否定
+37422611,sars-cov-2,Kawasaki Disease,否定,无明确定论
+19386842,chlamydia pneumoniae,Giant Cell Arteritis,否定,人群统计
+19386842,c. pneumoniae,Giant Cell Arteritis,否定,共存案例
+30771406,flaviviruses,Guillain-Barré Syndrome,无明确定论,提示性关联
+16218470,streptococcal,Antiphospholipid Syndrome,转述结论,无明确定论
+10544778,streptococcal,Rheumatic Fever,无明确定论,转述结论
+24466297,helicobacter pylori,Immune Thrombocytopenia,无法判定,干预验证
+24466297,helicobacter pylori,Systemic Lupus Erythematosus,无明确定论,益生菌
+28496443,chlamydia trachomatis,Reactive Arthritis,无明确定论,干预验证
+40353404,s. aureus,Psoriasis,无明确定论,转述结论
+42378614,bacilli,Systemic Lupus Erythematosus,共存案例,无明确定论
+2772294,e. coli,Systemic Lupus Erythematosus,共存案例,无明确定论
+27630241,varicella-zoster virus,Giant Cell Arteritis,机制研究,转述结论
+9577650,cytomegalovirus (cmv),Guillain-Barré Syndrome,机制研究,共存案例
+9577650,cmv,Guillain-Barré Syndrome,机制研究,共存案例
+27579282,lactobacillus plantarum,Multiple Sclerosis,无明确定论,益生菌
+4430729,streptococcal,Rheumatic Fever,无法判定,转述结论
+32821071,helicobacter pylori,Multiple Sclerosis,转述结论,益生菌
+15471600,parvovirus b19,Systemic Lupus Erythematosus,转述结论,人群统计
+17085467,influenza virus,Rheumatoid Arthritis,无明确定论,机制研究
+17443037,hepatitis c,Systemic Sclerosis,共存案例,无明确定论
+15856267,streptococcus pyogenes,Psoriasis,转述结论,无明确定论
+38006375,hpv,Lichen Planus,无明确定论,人群统计
+38006375,staphylococcus,Psoriasis,无明确定论,转述结论
+38006375,streptococcus,Psoriasis,无明确定论,转述结论
+24284490,s. aureus,Psoriasis,无明确定论,转述结论
+24284490,staphylococcus,Psoriasis,无明确定论,转述结论
+18382855,influenza virus,Rheumatoid Arthritis,无明确定论,机制研究
+18382855,s. pneumoniae,Rheumatoid Arthritis,无明确定论,提示性关联
+36852114,covid-19,Guillain-Barré Syndrome,共存案例,无明确定论
+38216107,toxoplasma gondii,Anterior Uveitis,共存案例,无明确定论
+26896909,cytomegalovirus,Systemic Lupus Erythematosus,共存案例,无明确定论
+26896909,toxoplasma,Systemic Lupus Erythematosus,共存案例,无明确定论
+29738130,hiv,Psoriasis,转述结论,无明确定论
+29738130,hiv,Psoriatic Arthritis,干预验证,转述结论
+29738130,human immunodeficiency virus,Psoriasis,转述结论,无明确定论
+29738130,human immunodeficiency virus,Psoriatic Arthritis,干预验证,转述结论
+30013558,streptococcus pyogenes,Psoriasis,转述结论,无明确定论
+30013558,candida albicans,Psoriasis,提示性关联,无明确定论
+34744467,sars-cov2,Antiphospholipid Syndrome,共存案例,无明确定论
+25168804,measles virus,Ulcerative Colitis,无明确定论,人群统计
+6301030,yersinia,Reactive Arthritis,转述结论,无明确定论
+41409806,cytomegalovirus (cmv),Rheumatoid Arthritis,无明确定论,机制研究
+19855968,hiv,Rheumatoid Arthritis,益生菌,无明确定论
+19855968,hiv,Dermatomyositis,共存案例,人群统计
+19855968,human immunodeficiency virus,Rheumatoid Arthritis,益生菌,无明确定论
+19855968,human immunodeficiency virus,Dermatomyositis,共存案例,人群统计
+1607606,clostridium difficile,Ulcerative Colitis,共存案例,无明确定论
+1607606,campylobacter jejuni,Ulcerative Colitis,无明确定论,否定
+1607606,salmonella typhimurium,Ulcerative Colitis,共存案例,无明确定论
+3017245,epstein-barr virus,Rheumatoid Arthritis,转述结论,无明确定论
+3017245,epstein-barr virus,Systemic Sclerosis,机制研究,无明确定论
+8559626,yersinia enterocolitica,Erythema Nodosum,共存案例,转述结论
+33646895,sars-cov-2,Guillain-Barré Syndrome,共存案例,无明确定论
+30693131,streptococcal,Rheumatic Fever,共存案例,转述结论
+1899104,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+25256345,hpv-16,Oral Lichen Planus,人群统计,无明确定论
+28514410,hepatitis c,Cryoglobulinemic vasculitis,转述结论,人群统计
+40364625,herpes simplex virus type 1,Multiple Sclerosis,无明确定论,提示性关联
+40364625,theiler's murine encephalomyelitis virus,Multiple Sclerosis,无明确定论,机制研究
+40364625,zika virus,Multiple Sclerosis,无明确定论,提示性关联
+40364625,severe acute respiratory syndrome coronavirus 2,Multiple Sclerosis,无明确定论,提示性关联
+10710061,helicobacter pylori,Ulcerative Colitis,无法判定,无明确定论
+23668247,epstein-barr virus,Myasthenia Gravis,否定,人群统计
+17127202,hiv,Rheumatoid Arthritis,益生菌,无明确定论
+17127202,human immunodeficiency virus,Rheumatoid Arthritis,益生菌,无明确定论
+32593268,human papillomavirus,Lichen Planus,无明确定论,人群统计
+32593268,hpv,Lichen Planus,无明确定论,人群统计
+36636987,human papillomavirus,Oral Lichen Planus,无明确定论,人群统计
+36636987,hpv,Oral Lichen Planus,无明确定论,人群统计
+36636987,hpv16,Oral Lichen Planus,人群统计,无明确定论
+6156043,streptococcal,Rheumatic Fever,机制研究,转述结论
+36799522,sars-cov-2,Myasthenia Gravis,转述结论,无明确定论
+36799522,sars-cov-2,Guillain-Barré Syndrome,转述结论,无明确定论
+36799522,sars-cov-2,Neuromyelitis Optica,转述结论,无明确定论
+22825364,helicobacter pylori,Celiac Disease,否定,无明确定论
+23780596,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+10622558,hepatitis c virus (hcv),Lichen Planus,转述结论,人群统计
+35223706,mycoplasma pneumoniae,Kawasaki Disease,共存案例,无明确定论
+40911133,bifidobacterium breve,Ulcerative Colitis,益生菌,无明确定论
+34017709,covid-19,Kawasaki Disease,转述结论,无明确定论
+24294777,hepatitis c,Autoimmune Hepatitis,转述结论,无明确定论
+15243815,borrelia burgdorferi,Post-Treatment Lyme Disease Syndrome,无明确定论,提示性关联
+28673589,hepatitis b virus (hbv),Systemic Lupus Erythematosus,无明确定论,人群统计
+31718115,candida,Oral Lichen Planus,无明确定论,转述结论
+19360377,mycobacteria,Rheumatoid Arthritis,无明确定论,益生菌
+8099945,hhv-6,Multiple Sclerosis,共存案例,无明确定论
+28666730,varicella zoster virus,Anterior Uveitis,转述结论,无明确定论
+18429645,herpes simplex virus,Bullous Pemphigoid,共存案例,否定
+18429645,hsv,Bullous Pemphigoid,共存案例,否定
+6640262,chlamydia trachomatis,Anterior Uveitis,共存案例,否定
+39939579,candida albicans,Ulcerative Colitis,机制研究,无明确定论
+35752262,s. aureus,Psoriasis,无明确定论,转述结论
+9465381,hepatitis c virus,Rheumatoid Arthritis,转述结论,无明确定论
+8504038,streptococcal,Guttate Psoriasis,机制研究,转述结论
+35419648,streptococcal,Psoriasis,转述结论,无明确定论
+40740493,human herpesvirus 6,Multiple Sclerosis,人群统计,机制研究
+40740493,epstein-barr virus,Multiple Sclerosis,人群统计,转述结论
+35566548,sars-cov-2,Psoriasis,无明确定论,人群统计
+18925686,hiv,Ankylosing Spondylitis,否定,无明确定论
+38618390,enteroviruses,Transverse Myelitis,转述结论,无明确定论
+26084054,toxoplasma gondii,Systemic Lupus Erythematosus,人群统计,无明确定论
+29515547,human endogenous retroviruses,Multiple Sclerosis,转述结论,提示性关联
+29515547,herv,Multiple Sclerosis,转述结论,提示性关联
+12561914,toxoplasma,Posterior Uveitis,人群统计,无明确定论
+34720958,covid-19,Guillain-Barré Syndrome,共存案例,无明确定论
+25808833,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+20638898,epstein barr virus,Multiple Sclerosis,无法判定,人群统计
+20638898,ebv,Multiple Sclerosis,无法判定,无明确定论
+38711470,zika virus,Guillain-Barré Syndrome,无明确定论,转述结论
+18255051,campylobacter jejuni,Guillain-Barré Syndrome,无明确定论,转述结论
+38323252,covid-19,Post-COVID Syndrome,共存案例,转述结论
+37093057,alistipes,Ulcerative Colitis,无法判定,无明确定论
+37093057,escherichia coli,Ulcerative Colitis,人群统计,无明确定论
+11871407,cmv,Guillain-Barré Syndrome,转述结论,共存案例
+1307628,borrelia burgdorferi,Rheumatoid Arthritis,无明确定论,干预验证
+38983551,varicella zoster virus,Giant Cell Arteritis,否定,人群统计
+34942912,covid-19,Guillain-Barré Syndrome,共存案例,无明确定论
+16306780,human papillomavirus,Lichen Sclerosus,否定,无明确定论
+16306780,hpv,Lichen Sclerosus,否定,无明确定论
+32124046,cmv,Ulcerative Colitis,人群统计,无明确定论
+25457887,hpv,Lichen Planus,提示性关联,人群统计
+10522298,hepatitis c virus (hcv),Hashimoto's Thyroiditis,否定,转述结论
+31832767,herpes simplex virus,Anterior Uveitis,转述结论,共存案例
+31832767,hsv,Anterior Uveitis,转述结论,共存案例
+31832767,cytomegalovirus (cmv),Anterior Uveitis,转述结论,无明确定论
+31832767,vzv,Anterior Uveitis,转述结论,共存案例
+24131311,toxoplasma gondii,Anterior Uveitis,共存案例,无明确定论
+24131311,toxoplasma gondii,Posterior Uveitis,共存案例,无明确定论
+24131311,toxoplasma gondii,Panuveitis,共存案例,无明确定论
+7899371,parvovirus b19,Systemic Lupus Erythematosus,提示性关联,人群统计
+19891010,helicobacter pylori,Autoimmune Thyroid Disease,无明确定论,无法判定
+10469066,streptococcal,Psoriasis,机制研究,无明确定论
+40050031,parvovirus b19,Systemic Lupus Erythematosus,共存案例,人群统计
+8138255,hepatitis c virus,Lichen Planus,共存案例,否定
+1878958,toxoplasma,Posterior Uveitis,人群统计,无明确定论
+1878958,toxoplasma,Panuveitis,人群统计,无明确定论
+34354847,covid-19,Psoriasis,共存案例,无明确定论
+35226548,sars-cov-2,Hashimoto's Thyroiditis,转述结论,无明确定论
+22919599,campylobacter jejuni,Reactive Arthritis,转述结论,无明确定论
+2885546,measles virus,Multiple Sclerosis,提示性关联,转述结论
+19870091,streptococcus,Rheumatic Fever,人群统计,无明确定论
+35194834,hepatitis c virus (hcv),Psoriasis,无明确定论,人群统计
+31234348,flaviviruses,Guillain-Barré Syndrome,无明确定论,提示性关联
+76890,cytomegalovirus,Ulcerative Colitis,共存案例,无明确定论
+3128449,streptococcus pyogenes,Rheumatic Fever,无明确定论,转述结论
+21188196,hepatitis c,Lichen Planus,转述结论,否定
+37764144,hcv,Psoriasis,无明确定论,转述结论
+16339155,mycobacterium avium subspecies paratuberculosis,Crohn Disease,提示性关联,转述结论
+38465028,cryptococcus neoformans,Systemic Lupus Erythematosus,共存案例,无明确定论
+34513612,sars-cov-2,Ankylosing Spondylitis,无明确定论,人群统计
+21724695,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+24229458,porphyromonas gingivalis,Rheumatoid Arthritis,转述结论,无明确定论
+34409759,odoribacter,Multiple Sclerosis,益生菌,无明确定论
+34409759,butyricicoccus,Multiple Sclerosis,益生菌,转述结论
+7163780,streptococcal,Rheumatic Fever,无明确定论,转述结论
+30932218,hepatitis c virus (hcv),Lichen Planus,干预验证,人群统计
+17936213,hepatitis c virus (hcv),Rheumatoid Arthritis,无明确定论,共存案例
+37897235,sars-cov-2,Celiac Disease,无明确定论,人群统计
+15494900,cytomegalovirus (cmv),Rheumatoid Arthritis,无明确定论,机制研究
+21371205,streptococcal,Rheumatic Fever,无明确定论,转述结论
+7047642,klebsiella,Ankylosing Spondylitis,否定,转述结论
+12223985,streptococcus,Rheumatic Fever,转述结论,无明确定论
+11340891,herpes zoster,Anterior Uveitis,转述结论,无明确定论
+11340891,hiv,Panuveitis,共存案例,无明确定论
+2204697,hiv,Autoimmune Hemolytic Anemia,转述结论,无明确定论
+40631742,campylobacter jejuni,Guillain-Barré Syndrome,人群统计,转述结论
+26693768,treponema pallidum,Anterior Uveitis,共存案例,无明确定论
+25750182,cytomegalovirus,Systemic Lupus Erythematosus,人群统计,无明确定论
+21752920,theiler's murine encephalomyelitis virus,Multiple Sclerosis,提示性关联,机制研究
+21752920,tmev,Multiple Sclerosis,提示性关联,机制研究
+24475162,theiler's murine encephalomyelitis virus,Multiple Sclerosis,无明确定论,机制研究
+24475162,tmev,Multiple Sclerosis,无明确定论,机制研究
+34867859,bacteroides fragilis,Ulcerative Colitis,人群统计,无明确定论
+34867859,clostridium difficile,Ulcerative Colitis,人群统计,无明确定论
+34867859,ruminococcus gnavus,Ulcerative Colitis,人群统计,无明确定论
+34867859,roseburia,Ulcerative Colitis,无法判定,无明确定论
+34867859,ruminococcus,Ulcerative Colitis,无法判定,无明确定论
+34867859,bifidobacterium breve,Ulcerative Colitis,无法判定,无明确定论
+34867859,bifidobacterium,Ulcerative Colitis,无法判定,无明确定论
+34867859,bacteroides,Ulcerative Colitis,人群统计,无明确定论
+37162590,blastocystis,Ulcerative Colitis,无明确定论,无法判定
+37162590,proteus mirabilis,Ulcerative Colitis,无明确定论,提示性关联
+24413899,campylobacter,Reactive Arthritis,人群统计,转述结论
+24413899,mycoplasma pneumoniae,Reactive Arthritis,无明确定论,共存案例
+24413899,yersinia enterocolitica,Reactive Arthritis,无明确定论,转述结论
+37137438,cmv,Anterior Uveitis,无明确定论,转述结论
+9521615,campylobacter jejuni,Guillain-Barré Syndrome,人群统计,转述结论
+40441229,ruminiclostridium,Rheumatoid Arthritis,人群统计,无明确定论
+40441229,lachnospiraceae,Rheumatoid Arthritis,益生菌,无明确定论
+19275708,sars-cov,Multiple Sclerosis,无明确定论,提示性关联
+35656374,severe acute respiratory syndrome coronavirus 2,Kawasaki Disease,转述结论,提示性关联
+15956842,hepatitis c virus,Rheumatoid Arthritis,转述结论,无明确定论
+15956842,hepatitis c virus,Antiphospholipid Syndrome,转述结论,无明确定论
+21196875,epstein barr virus,Oral Lichen Planus,共存案例,人群统计
+2436563,measles,Multiple Sclerosis,提示性关联,无明确定论
+6392592,streptococcal,Rheumatic Fever,无明确定论,转述结论
+25794781,rotavirus,Type 1 Diabetes Mellitus,转述结论,否定
+6259211,epstein-barr virus,Rheumatoid Arthritis,人群统计,无明确定论
+6259211,epstein-barr virus,Systemic Sclerosis,人群统计,无明确定论
+2964455,staphylococcus aureus,Autoimmune Thyroid Disease,无明确定论,否定
+27686530,escherichia coli,Ulcerative Colitis,人群统计,无明确定论
+25427053,multiple sclerosis associated retrovirus,Multiple Sclerosis,转述结论,人群统计
+34759952,leishmania,Systemic Lupus Erythematosus,无明确定论,提示性关联
+10501678,hepatitis c virus (hcv),Lichen Planus,转述结论,人群统计
+10501678,hepatitis c virus (hcv),Psoriasis,转述结论,人群统计
+3671261,streptococcal,Rheumatic Fever,共存案例,转述结论
+32737880,tannerella forsythia,Rheumatoid Arthritis,人群统计,提示性关联
+32737880,porphyromonas gingivalis,Rheumatoid Arthritis,人群统计,无明确定论
+39517113,parvovirus b19,Systemic Lupus Erythematosus,共存案例,人群统计
+29943234,faecalibacterium,Systemic Sclerosis,益生菌,转述结论
+29943234,clostridium,Systemic Sclerosis,益生菌,转述结论
+22021991,mycobacterium tuberculosis,Multiple Sclerosis,无明确定论,益生菌
+25551852,epstein barr virus,Multiple Sclerosis,共存案例,人群统计
+25551852,ebv,Multiple Sclerosis,共存案例,无明确定论
+39742283,epstein-barr virus,Multiple Sclerosis,人群统计,转述结论
+27050856,zika virus,Guillain-Barré Syndrome,提示性关联,转述结论
+22716003,human papillomavirus,Lichen Sclerosus,否定,无明确定论
+22716003,hpv,Lichen Sclerosus,否定,无明确定论
+2019007,cmv,Systemic Lupus Erythematosus,无明确定论,人群统计
+40155782,epstein-barr virus,Rheumatoid Arthritis,提示性关联,无明确定论
+40155782,epstein-barr virus,Systemic Lupus Erythematosus,提示性关联,人群统计
+40155782,epstein-barr virus,Multiple Sclerosis,提示性关联,转述结论
+23648134,cytomegalovirus (cmv),Posterior Uveitis,转述结论,共存案例
+23648134,cmv,Posterior Uveitis,转述结论,共存案例
+1506748,escherichia coli,Rheumatoid Arthritis,无法判定,无明确定论
+41674158,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+34276643,lactobacillus,Systemic Lupus Erythematosus,人群统计,益生菌
+34276643,bifidobacterium,Systemic Lupus Erythematosus,无法判定,无明确定论
+34276643,akkermansia,Systemic Lupus Erythematosus,无法判定,无明确定论
+32940572,covid-19,Guillain-Barré Syndrome,转述结论,无明确定论
+19486795,cytomegalovirus (cmv),Systemic Lupus Erythematosus,共存案例,人群统计
+19486795,cmv,Systemic Lupus Erythematosus,共存案例,人群统计
+19486795,parvovirus b19,Systemic Lupus Erythematosus,转述结论,人群统计
+39595997,influenza a (h1n1),Narcolepsy,无明确定论,人群统计
+35941815,sars-cov-2,Psoriasis,无明确定论,人群统计
+32713924,sars-cov-2,Guillain-Barré Syndrome,共存案例,无明确定论
+29749030,human endogenous retrovirus w,Multiple Sclerosis,无明确定论,提示性关联
+15124251,saccharomyces cerevisiae,Ankylosing Spondylitis,否定,人群统计
+12735640,candida species,Psoriasis,否定,无明确定论
+12735640,staphylococcus aureus,Psoriasis,人群统计,无明确定论
+12735640,s. aureus,Psoriasis,人群统计,转述结论
+31577475,toxoplasma,Anterior Uveitis,共存案例,无明确定论
+31577475,toxoplasma gondii,Anterior Uveitis,共存案例,无明确定论
+19222766,hepatitis c virus,Oral Lichen Planus,共存案例,人群统计
+38729910,sars-cov-2,Psoriasis,无明确定论,人群统计
+38729910,sars-cov-2,Vitiligo,无明确定论,提示性关联
+9831193,retroviral,Multiple Sclerosis,无明确定论,提示性关联
+38501828,s. aureus,Psoriasis,无明确定论,转述结论
+38501828,staphylococcus aureus,Bullous Pemphigoid,无明确定论,人群统计
+29940421,cmv,Ulcerative Colitis,人群统计,无明确定论
+19527988,helicobacter pylori,Lichen Planus,提示性关联,转述结论
+15273429,hhv-6,Multiple Sclerosis,提示性关联,无明确定论
+23849604,mycoplasma,Multiple Sclerosis,无明确定论,提示性关联
+23849604,epstein-barr virus,Multiple Sclerosis,无明确定论,转述结论
+24152499,salmonella,Reactive Arthritis,人群统计,无明确定论
+24152499,shigella,Reactive Arthritis,人群统计,无明确定论
+24152499,enteric bacteria,Reactive Arthritis,人群统计,转述结论
+36845246,sars-cov-2,Guillain-Barré Syndrome,共存案例,无明确定论
+22622480,helicobacter pylori,Immune Thrombocytopenia,无明确定论,干预验证
+12070681,streptococcal,Reactive Arthritis,共存案例,无明确定论
+12070681,streptococcal,Rheumatic Fever,无明确定论,转述结论
+41120658,lactobacillus gasseri,Ulcerative Colitis,无明确定论,益生菌
+35972275,campylobacter jejuni,Guillain-Barré Syndrome,提示性关联,转述结论
+14582771,chlamydia pneumoniae,Multiple Sclerosis,人群统计,否定
+17610471,helicobacter pylori,Hashimoto's Thyroiditis,无明确定论,人群统计
+21912461,helicobacter pylori,Psoriasis,转述结论,否定
+21912461,helicobacter pylori,Lichen Planus,无明确定论,转述结论
+22646970,epstein-barr virus,Rheumatoid Arthritis,人群统计,无明确定论
+19575546,hepatitis c virus (hcv),Rheumatoid Arthritis,提示性关联,共存案例
+20802471,influenza virus,Myasthenia Gravis,无明确定论,人群统计
+33211915,candida albicans,Psoriasis,人群统计,无明确定论
+19882340,hepatitis c virus (hcv),Rheumatoid Arthritis,无明确定论,共存案例
+30620277,streptococcal,Rheumatic Fever,无明确定论,转述结论
+38256380,helicobacter pylori,Type 1 Diabetes Mellitus,人群统计,无法判定
+33811309,sars-cov-2,Guillain-Barré Syndrome,转述结论,无明确定论
+33811309,sars-cov-2,Myasthenia Gravis,转述结论,无明确定论
+7718088,streptococcal,Psoriasis,转述结论,无明确定论
+2179847,streptococcal,Rheumatic Fever,共存案例,转述结论
+26951181,bifidobacterium bifidum,Ulcerative Colitis,无明确定论,益生菌
+26951181,faecalibacterium prausnitzii,Ulcerative Colitis,无明确定论,无法判定
+25451629,borrelia burgdorferi,Rheumatoid Arthritis,否定,干预验证
+31694939,flaviviruses,Guillain-Barré Syndrome,无明确定论,提示性关联
+28240004,helicobacter pylori,Autoimmune Pancreatitis,转述结论,提示性关联
+29515560,human endogenous retroviruses,Multiple Sclerosis,转述结论,提示性关联
+19237719,hepatitis c virus (hcv),Immune Thrombocytopenia,人群统计,机制研究
+29150304,wolbachia,Ulcerative Colitis,提示性关联,无明确定论
+1930332,escherichia coli,Ankylosing Spondylitis,无明确定论,无法判定
+36890668,covid-19,Juvenile Idiopathic Arthritis,人群统计,无明确定论
+36890668,covid-19,Systemic Lupus Erythematosus,益生菌,无明确定论
+24761143,varicella zoster virus,Rheumatoid Arthritis,共存案例,无明确定论
+24761143,varicella zoster virus (vzv),Rheumatoid Arthritis,共存案例,无明确定论
+8389553,epstein-barr virus,Sjögren's Syndrome,机制研究,无明确定论
+8389553,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+31427059,hepatitis c,Cryoglobulinemic vasculitis,转述结论,人群统计
+12934470,streptococcal,Reactive Arthritis,转述结论,无明确定论
+24830933,hepatitis c,Lichen Planus,无明确定论,否定
+26811669,cytomegalovirus (cmv),Ulcerative Colitis,无明确定论,人群统计
+21532235,hepatitis c virus (hcv),Rheumatoid Arthritis,无明确定论,共存案例
+28689593,hepatitis c virus (hcv),Lichen Planus,转述结论,人群统计
+2181905,pityrosporum ovale,Psoriasis,无明确定论,转述结论
+41121426,epstein-barr virus,Rheumatoid Arthritis,人群统计,无明确定论
+26333553,human papillomaviruses,Lichen Sclerosus,无明确定论,否定
+1289104,streptococcal,Rheumatic Fever,共存案例,转述结论
+15088301,human immunodeficiency virus,Psoriatic Arthritis,共存案例,转述结论
+15088301,hiv,Psoriatic Arthritis,共存案例,转述结论
+8233426,human papillomavirus,Lichen Planus,无明确定论,人群统计
+38795687,bifidobacterium,Systemic Lupus Erythematosus,人群统计,无明确定论
+38795687,streptococcus,Systemic Lupus Erythematosus,人群统计,无明确定论
+16606333,hepatitis c virus,Oral Lichen Planus,无明确定论,人群统计
+16606333,helicobacter pylori,Oral Lichen Planus,无明确定论,否定
+38363530,sars-cov-2,Psoriasis,无明确定论,人群统计
+33640717,sars-cov-2,Guillain-Barré Syndrome,转述结论,无明确定论
+35667380,sars-cov-2,Systemic Sclerosis,无明确定论,人群统计
+399388,streptococcal,Rheumatic Fever,无法判定,转述结论
+1370774,epstein-barr virus,Sjögren's Syndrome,提示性关联,无明确定论
+35140709,sars-cov-2,Psoriasis,无明确定论,人群统计
+18549931,parvovirus b19,Systemic Lupus Erythematosus,转述结论,人群统计
+18549931,parvovirus,Systemic Lupus Erythematosus,转述结论,否定
+32935083,severe acute respiratory syndrome coronavirus 2,Kawasaki Disease,无明确定论,提示性关联
+39844312,sars-cov-2,Rheumatoid Arthritis,提示性关联,无明确定论
+39844312,sars-cov-2,Systemic Lupus Erythematosus,提示性关联,无明确定论
+41389343,hepatitis c,Lichen Planus,无明确定论,否定
+3688903,human immunodeficiency virus,Psoriasis,共存案例,无明确定论
+3688903,hiv,Psoriasis,共存案例,无明确定论
+3688903,staphylococcus,Psoriasis,提示性关联,转述结论
+31135384,helicobacter pylori,Sjögren's Syndrome,转述结论,无明确定论
+7930592,campylobacter jejuni,Ulcerative Colitis,机制研究,否定
+22715825,herpes simplex virus,Bullous Pemphigoid,无明确定论,否定
+38948443,hepatitis c virus (hcv),Autoimmune Hepatitis,转述结论,无明确定论
+38948443,hepatitis c virus (hcv),Primary Sclerosing Cholangitis,无明确定论,否定
+41480322,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+25793098,cytomegalovirus,Ulcerative Colitis,人群统计,无明确定论
+25793098,human cytomegalovirus (hcmv),Ulcerative Colitis,人群统计,转述结论
+25793098,hcmv,Ulcerative Colitis,人群统计,转述结论
+25793098,cmv,Ulcerative Colitis,人群统计,无明确定论
+34868587,human papillomavirus,Psoriasis,共存案例,无明确定论
+36146865,flaviviruses,Guillain-Barré Syndrome,无明确定论,提示性关联
+36146865,japanese encephalitis virus,Guillain-Barré Syndrome,无明确定论,转述结论
+1519892,toxoplasma,Posterior Uveitis,人群统计,无明确定论
+42326885,staphylococcus aureus,Bullous Pemphigoid,无明确定论,人群统计
+178047,measles virus,Multiple Sclerosis,无明确定论,转述结论
+9429209,hepatitis c virus (hcv),Autoimmune Hepatitis Type 2,无明确定论,人群统计
+10803844,shigella,Reactive Arthritis,机制研究,无明确定论
+28243437,epstein-barr virus,Multiple Sclerosis,机制研究,转述结论
+222233,cytomegalovirus,Ulcerative Colitis,共存案例,无明确定论
+32103089,escherichia coli,Oral Lichen Planus,共存案例,机制研究
+6990955,klebsiella,Ankylosing Spondylitis,机制研究,转述结论
+19069362,hepatitis c,Psoriasis,共存案例,无明确定论
+42139076,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+11269727,escherichia coli,Rheumatoid Arthritis,转述结论,无明确定论
+18397487,hepatitis c virus (hcv),Lichen Planus,共存案例,人群统计
+18397487,helicobacter pylori,Lichen Planus,否定,转述结论
+12763679,salmonella,Rheumatoid Arthritis,无明确定论,提示性关联
+22759856,human immunodeficiency virus,Psoriatic Arthritis,无明确定论,转述结论
+22759856,hiv,Psoriatic Arthritis,无明确定论,转述结论
+31578295,epstein-barr virus,Multiple Sclerosis,机制研究,转述结论
+26322540,saccharomyces cerevisiae,Ulcerative Colitis,益生菌,无明确定论
+26322540,s. cerevisiae,Ulcerative Colitis,益生菌,人群统计
+21123969,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+7377857,klebsiella,Ankylosing Spondylitis,否定,转述结论
+20213126,listeria monocytogenes,Systemic Lupus Erythematosus,共存案例,无明确定论
+22297145,toxoplasma,Rheumatoid Arthritis,人群统计,无明确定论
+22297145,toxoplasma gondii,Rheumatoid Arthritis,人群统计,无明确定论
+29422803,cytomegalovirus,Ulcerative Colitis,共存案例,无明确定论
+29422803,human cytomegalovirus (hcmv),Ulcerative Colitis,共存案例,转述结论
+29422803,hcmv,Ulcerative Colitis,共存案例,转述结论
+38602474,klebsiella,Rheumatoid Arthritis,无明确定论,否定
+38602474,klebsiella,Ulcerative Colitis,无明确定论,人群统计
+38602474,fusobacterium nucleatum,Ulcerative Colitis,无明确定论,机制研究
+28716913,flaviviruses,Guillain-Barré Syndrome,无明确定论,提示性关联
+34778846,sars-cov-2,Psoriasis,无明确定论,人群统计
+41273732,treponema pallidum,Panuveitis,干预验证,共存案例
+33709220,sars-cov-2,Autoimmune Encephalitis,提示性关联,无明确定论
+17984883,chlamydia trachomatis,Reactive Arthritis,共存案例,干预验证
+17984883,yersinia enterocolitica,Reactive Arthritis,无明确定论,转述结论
+17984883,salmonella enteritidis,Reactive Arthritis,无明确定论,机制研究
+17984883,enteric bacteria,Reactive Arthritis,共存案例,转述结论
+38482003,staphylococcus,Psoriasis,无明确定论,转述结论
+20178121,epstein-barr virus,Systemic Lupus Erythematosus,机制研究,人群统计
+17953991,hiv,Kawasaki Disease,无明确定论,转述结论
+26984718,streptococcal,Psoriasis,共存案例,无明确定论
+35395090,sars-cov-2,Rheumatoid Arthritis,转述结论,无明确定论
+35395090,sars-cov-2,Psoriatic Arthritis,转述结论,无明确定论
+7776716,hepatitis c virus (hcv),Lichen Planus,共存案例,人群统计
+7776716,hepatitis c virus (hcv),Erythema Nodosum,转述结论,否定
+7776716,hepatitis c virus (hcv),Polyarteritis Nodosa,转述结论,无明确定论
+8574825,mycobacterium paratuberculosis,Ulcerative Colitis,无明确定论,否定
+32869938,covid-19,Psoriasis,提示性关联,无明确定论
+21197269,campylobacter jejuni,Guillain-Barré Syndrome,机制研究,转述结论
+18573719,epstein-barr virus,Pemphigus Vulgaris,转述结论,无明确定论
+28366165,hepatitis b virus,Transverse Myelitis,提示性关联,转述结论
+1320888,epstein-barr virus,Systemic Lupus Erythematosus,无法判定,人群统计
+1320888,epstein-barr virus,Mixed Connective Tissue Disease,无法判定,无明确定论
+22325169,campylobacter jejuni,Ulcerative Colitis,共存案例,否定
+22325169,clostridium difficile,Ulcerative Colitis,共存案例,无明确定论
+22325169,cytomegalovirus,Ulcerative Colitis,共存案例,无明确定论
+38713409,chlamydia,Reactive Arthritis,共存案例,转述结论
+38620966,covid-19,Systemic Lupus Erythematosus,共存案例,无明确定论
+31341122,candida,Oral Lichen Planus,无明确定论,转述结论
+18621599,cytomegalovirus,Systemic Lupus Erythematosus,共存案例,无明确定论
+26671084,theiler's murine encephalomyelitis virus,Multiple Sclerosis,无明确定论,机制研究
+26671084,tmev,Multiple Sclerosis,无明确定论,机制研究
+34078441,sars-cov-2,Autoimmune Encephalitis,共存案例,无明确定论
+34078441,sars-cov-2,Guillain-Barré Syndrome,共存案例,无明确定论
+38989030,theiler's murine encephalomyelitis virus,Multiple Sclerosis,转述结论,机制研究
+38989030,tmev,Multiple Sclerosis,转述结论,机制研究
+31767028,enterococcus faecium,Ulcerative Colitis,人群统计,无明确定论
+26599379,hepatitis c,Cryoglobulinemic vasculitis,转述结论,人群统计
+9115908,p. ovale,Psoriasis,机制研究,转述结论
+27888275,campylobacter,Guillain-Barré Syndrome,转述结论,无明确定论
+7638030,streptococcus,Rheumatic Fever,转述结论,无明确定论
+36662748,campylobacter jejuni,Reactive Arthritis,转述结论,无明确定论
+41896698,prevotella,Rheumatoid Arthritis,无明确定论,提示性关联
+7543346,mycobacterium tuberculosis,Rheumatoid Arthritis,机制研究,无明确定论
+40469715,human papillomavirus,Lichen Sclerosus,人群统计,无明确定论
+40469715,hpv,Lichen Sclerosus,人群统计,无明确定论
+21042274,mycoplasma pneumoniae,Kawasaki Disease,共存案例,无明确定论
+19442167,bifidobacteria,Rheumatoid Arthritis,无明确定论,益生菌
+2830658,epstein-barr virus,Sjögren's Syndrome,人群统计,无明确定论
+2830658,epstein-barr virus,Systemic Lupus Erythematosus,无明确定论,人群统计
+2830658,cytomegalovirus (cmv),Rheumatoid Arthritis,无明确定论,机制研究
+2830658,cytomegalovirus (cmv),Systemic Lupus Erythematosus,无明确定论,人群统计

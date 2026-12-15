@@ -1,0 +1,73 @@
+# ============================================================================
+# Qwen3.8-27B-FP8 LoRA 微调环境依赖清单（换集群部署用，版本已锁定）
+#
+# 已验证环境（原集群，训练/评估全部跑通）：
+#   Python 3.12（flash-linear-attention 硬性要求）
+#   torch 2.6.0 + triton 3.2.0（PyPI manylinux1 wheel，自带 CUDA 12.4 运行时）
+#   ms-swift 4.5.2 / transformers 5.16.1 / peft 0.19.1 / trl 0.29.1
+#   datasets 4.8.4 / accelerate 1.14.0 / liger-kernel 0.8.2
+#   flash-linear-attention 0.5.2 / deepspeed 0.19.6
+#   flash-attn 2.8.3.post1 / causal-conv1d 1.7.0（编译安装，可选）
+#
+# ---------------------------------------------------------------------------
+# 新集群安装步骤：
+#   1. conda create -n qwen python=3.12 -y && conda activate qwen
+#   2. 先装 PyTorch（CUDA 源按新集群驱动选；torch 版本必须 2.6.0）：
+#        pip install torch==2.6.0 torchvision==0.21.0 \
+#            --index-url https://download.pytorch.org/whl/cu124
+#      （驱动较新也可用 cu126，只要 torch 仍为 2.6.0）
+#   3. pip install -r requirements.txt
+#   4. 编译型可选组件（需 nvcc，且必须 --no-build-isolation）：
+#        pip install flash-attn==2.8.3 --no-build-isolation
+#        pip install causal-conv1d==1.7.0 --no-build-isolation
+#      训练脚本默认 ATTN_IMPL=sdpa，不装 flash-attn 也能完整训练（略慢）。
+#   5. python scripts/check_env.py      # 环境自检
+#
+# 说明：requirements 里的 torch==2.6.0 会匹配 2.6.0+cu124 这类本地版本号，
+#       第 2 步已装好时 pip 不会重复下载。
+# ============================================================================
+
+# ---- PyTorch（若已按上面第 2 步安装则自动跳过）----
+torch==2.6.0
+torchvision==0.21.0
+
+# ---- 微调框架：ms-swift ----
+ms-swift==4.5.2
+transformers==5.16.1
+tokenizers==0.23.1
+accelerate==1.14.0
+peft==0.19.1
+trl==0.29.1
+datasets==4.8.4
+deepspeed==0.19.6
+liger-kernel==0.8.2
+
+# ---- Qwen3.8 专用 ----
+# 线性注意力（GatedDeltaNet）Triton 实现，必装
+flash-linear-attention==0.5.2
+fla-core==0.5.2
+# 多模态 vision tower 数据处理
+qwen-vl-utils==0.0.14
+# FP8（compressed-tensors）量化权重加载
+compressed-tensors==0.15.0.1
+
+# ---- 数据与通用工具 ----
+numpy==2.5.2
+pandas==2.3.3
+pyarrow==25.0.1
+openpyxl>=3.1
+sentencepiece==0.2.2
+protobuf==7.36.1
+tiktoken==0.14.0
+einops==0.8.2
+pillow==11.3.0
+av==18.1.0
+packaging==26.3
+ninja==1.13.2
+safetensors==0.8.0
+huggingface-hub==1.29.0
+modelscope==1.39.1
+
+# ---- 监控与可视化 ----
+tensorboard==2.21.0
+matplotlib==3.11.1

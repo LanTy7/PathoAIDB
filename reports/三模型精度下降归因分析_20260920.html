@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三模型精度下降归因分析 · 金标准测试集（2026-09-20）</title>
+<style>
+  :root {
+    --ink: #1b2430; --sub: #55606e; --faint: #8a94a3;
+    --line: #dfe5ec; --line2: #c8d2de;
+    --bg: #ffffff; --panel: #f7f9fb;
+    --bad: #b3372b; --good: #1e7b34; --warn: #b07a1e;
+    --accent: #2456a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.75; font-size: 15px;
+  }
+  .page { max-width: 960px; margin: 0 auto; padding: 48px 40px 80px; }
+  header.masthead { border-bottom: 3px solid var(--ink); padding-bottom: 20px; margin-bottom: 36px; }
+  .kicker { font-size: 12.5px; letter-spacing: .18em; color: var(--faint); font-weight: 600; margin-bottom: 8px; }
+  h1 { font-size: 27px; font-weight: 700; letter-spacing: .01em; }
+  .subtitle { color: var(--sub); margin-top: 6px; font-size: 14.5px; }
+  .meta { color: var(--faint); font-size: 12.5px; margin-top: 14px; }
+  h2 { font-size: 19.5px; font-weight: 700; margin: 46px 0 6px; padding-top: 10px; }
+  h3 { font-size: 16px; font-weight: 700; margin: 26px 0 4px; }
+  p { margin: 10px 0; color: #2a3542; }
+  .lede { font-size: 16px; }
+  .num { font-variant-numeric: tabular-nums; }
+  strong { font-weight: 700; }
+  .hl-bad { color: var(--bad); font-weight: 700; }
+  .hl-good { color: var(--good); font-weight: 700; }
+  .hl-warn { color: var(--warn); font-weight: 700; }
+  .keybox {
+    border-left: 4px solid var(--accent); background: var(--panel);
+    padding: 14px 20px; margin: 18px 0; border-radius: 0 6px 6px 0;
+  }
+  .keybox p { margin: 4px 0; }
+  .verdict {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0;
+  }
+  .verdict > div {
+    border: 1px solid var(--line2); border-radius: 8px; padding: 14px 16px; background: #fff;
+  }
+  .verdict .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; margin-bottom: 4px; }
+  .verdict .t-excl { color: var(--faint); }
+  .verdict .t-main { color: var(--bad); }
+  .verdict .big { font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .verdict .sm { font-size: 12.5px; color: var(--sub); margin-top: 4px; line-height: 1.55; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 13.5px; }
+  caption { text-align: left; font-size: 12.5px; color: var(--sub); font-weight: 700; padding-bottom: 6px; }
+  th {
+    background: #eef3f9; font-weight: 700; text-align: left; padding: 7px 10px;
+    border: 1px solid var(--line2); font-size: 12.5px; white-space: nowrap;
+  }
+  td { padding: 6px 10px; border: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) { background: #fafcfe; }
+  td.c, th.c { text-align: center; }
+  .tnote { font-size: 12px; color: var(--faint); margin: 4px 0 18px; line-height: 1.6; }
+  figure { margin: 22px 0; }
+  figcaption { font-size: 12.5px; color: var(--sub); margin-top: 8px; line-height: 1.6; }
+  .figure-note { font-size: 11.5px; color: var(--faint); }
+  .chip { display:inline-block; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+  .chip.x { background:#f3e9e7; color: var(--bad); }
+  .chip.o { background:#e9f2ea; color: var(--good); }
+  .chip.w { background:#f7efe0; color: var(--warn); }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 22px 0; flex-wrap: wrap; }
+  .flow .node {
+    flex: 1 1 180px; border: 1.5px solid var(--line2); border-radius: 8px; padding: 12px 14px;
+    background: #fff; min-width: 170px;
+  }
+  .flow .node h4 { font-size: 13.5px; margin-bottom: 4px; }
+  .flow .node p { font-size: 12px; color: var(--sub); margin: 2px 0; line-height: 1.55; }
+  .flow .arrow {
+    display: flex; align-items: center; padding: 0 8px; color: var(--faint);
+    font-size: 18px; font-weight: 700;
+  }
+  .delta { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .d-bad { color: var(--bad); } .d-good { color: var(--good); }
+  .limit {
+    border: 1px dashed var(--line2); border-radius: 8px; padding: 12px 18px;
+    margin: 18px 0; background: #fffdf7; font-size: 13px; color: var(--sub);
+  }
+  .limit b { color: var(--ink); }
+  ol.rec { margin: 10px 0 10px 22px; }
+  ol.rec li { margin: 8px 0; color: #2a3542; }
+  footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--faint); line-height: 1.8; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; }
+  .sec-no { font-size: 13px; color: var(--accent); font-weight: 800; letter-spacing: .08em; }
+  @media print { .page { padding: 20mm 14mm; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="kicker">病原体—疾病关系分类 · 数据增强实验 · 归因分析</div>
+  <h1>为什么「全人工审核」的模型反而更差</h1>
+  <div class="subtitle">三模型在金标准测试集上的精度下降归因 —— 疾病简称污染 · 实体对覆盖差距 · 益生菌形式窄化</div>
+  <div class="meta">2026-09-20 · 分析对象：基线 / all1 / all2 三个 LoRA 模型（同一 Qwen3.8-27B 基座、同一超参） · 测试集：gold_test 3,680 条人工复核样本 · 分析脚本与日志见附录</div>
+</header>
+
+<!-- ================= 摘要 ================= -->
+<h2>一、结论摘要</h2>
+<p class="lede">三个模型唯一的差别是训练数据。在防泄漏的金标准测试集上，<strong>基线（5,000 条人工种子 + AI 扩充）以 90.76% 领先</strong>，全人工审核的 all2（86.77%）和 all1（83.80%）分别落后 <span class="hl-bad">−4.0</span> 和 <span class="hl-bad">−7.0</span> 个百分点。本轮分析排除了数据泄漏、标注口径冲突、类别占比偏移三个直觉解释后，将精度差距拆解为<strong>三层相互独立、均可量化验证的机制</strong>：</p>
+
+<div class="verdict">
+  <div>
+    <div class="tag t-excl">已排除 · 不是原因</div>
+    <div class="big">泄漏 / 口径冲突 / 类别占比</div>
+    <div class="sm">三训练集与测试集精确重叠、摘要重叠均为 <b>0</b>；同 PMID 同实体对标签一致率 <b>92.5%</b>；all2 类别分布与测试集最近（TV 2.1pp）却仍差 4pp。</div>
+  </div>
+  <div>
+    <div class="tag t-main">机制一 · −3.0pp</div>
+    <div class="big">疾病简称污染（all1−all2）</div>
+    <div class="sm">all1 比 all2 多的 3,656 行里，02 批补充使用的疾病名（uc、ms、crohn's…）与测试集疾病名表 <b>0/227 共享</b>；0916 规范为全称后共享 102/120。</div>
+  </div>
+  <div>
+    <div class="tag t-main">机制二 · −4.0pp</div>
+    <div class="big">实体对覆盖差距（all2−基线）</div>
+    <div class="sm">基线训练集覆盖测试集 <b>82.2%</b> 的实体对，all1/all2 仅 <b>53.6%</b>；十个类别中九个的同方向覆盖率相差 30–67 个百分点。另训练量少 37%。</div>
+  </div>
+</div>
+
+<div class="keybox">
+  <p><strong>一句话：</strong>精度下降不是「人工标注不如 AI」或「标注口径打架」，而是<strong>补充数据的命名体系与测试集脱节</strong>（简称污染）叠加<strong>新体系数据的实体对覆盖面远小于旧体系</strong>。益生菌「样本多 3 倍、召回反降 8.1pp」的悖论同样源于形式问题——35% 的补充样本用疾病简称、病原构成窄化到经典乳酸菌属，数量优势没有转化为有效监督信号。</p>
+</div>
+
+<!-- ================= 实验设计 ================= -->
+<h2>二、三个模型与训练数据构成</h2>
+<p>三个模型从同一个未训练的 Qwen3.8-27B-FP8 基座、用完全相同的超参数（LoRA、2×A800、2 epochs）独立训练，唯一变量是训练数据。金标准测试集（gold_test，3,680 条）从「10000_3 + 0916」人工复核池按 <strong>PMID 切分</strong>产生，三个训练集均已剔除该池 dev/test 侧的文献。</p>
+
+<table>
+<caption>表 1 · 训练数据构成（本轮按「实体对 + 摘要」精确归属复核）</caption>
+<thead><tr>
+  <th>模型</th><th class="c">训练量</th><th>数据成分</th><th class="c">金标准准确率</th><th class="c">相对基线</th>
+</tr></thead>
+<tbody>
+<tr>
+  <td><strong>基线</strong></td><td class="c num">20,718</td>
+  <td>ten_class 旧体系：5,000 条人工审核种子 + AI 扩充（统一标准生成）</td>
+  <td class="c num"><strong>90.76%</strong></td><td class="c">—</td>
+</tr>
+<tr>
+  <td><strong>all2</strong></td><td class="c num">13,135</td>
+  <td>10000_3 新体系基座 10,229（77.9%）+ 0916 补充 2,906（22.1%，疾病名已规范全称）</td>
+  <td class="c num">86.77%</td><td class="c delta d-bad">−3.99pp</td>
+</tr>
+<tr>
+  <td><strong>all1</strong></td><td class="c num">16,791</td>
+  <td>10000_3 基座 10,229（60.9%）+ <span class="hl-bad">02 补充 3,656（21.8%，含疾病简称）</span> + 0916 补充 2,906（17.3%）</td>
+  <td class="c num">83.80%</td><td class="c delta d-bad">−6.96pp</td>
+</tr>
+</tbody>
+</table>
+<p class="tnote">02 与 0916 是同一批人工标注的不同后处理版本：0916 = 02 去除疾病简称后的子集。因此 all1 与 all2 的差异 ≈「简称版数据是否混入」，基线与 all2 的差异 ≈「旧体系 AI 扩充 vs 新体系全人工」。</p>
+
+<figure>
+<svg viewBox="0 0 880 240" width="100%" role="img" aria-label="三模型准确率与差距分解瀑布图">
+  <style>
+    .ax { stroke:#c8d2de; stroke-width:1; }
+    .lbl { font: 12.5px "Microsoft YaHei",sans-serif; fill:#55606e; }
+    .val { font: 700 15px "Microsoft YaHei",sans-serif; fill:#1b2430; }
+    .sub { font: 11.5px "Microsoft YaHei",sans-serif; fill:#8a94a3; }
+    .drop { font: 700 13px "Microsoft YaHei",sans-serif; fill:#b3372b; }
+  </style>
+  <!-- 基准线 -->
+  <line x1="70" y1="190" x2="840" y2="190" class="ax"/>
+  <!-- 刻度: 82% -> y=190, 92% -> y=54 (13.6 px/pp) -->
+  <g>
+    <line x1="70" y1="54" x2="840" y2="54" class="ax" stroke-dasharray="3 4"/>
+    <text x="62" y="58" text-anchor="end" class="sub">92%</text>
+    <text x="62" y="194" text-anchor="end" class="sub">82%</text>
+  </g>
+  <!-- base bar: 90.76 -> y = 190 - 8.76*13.6 = 70.9 -->
+  <rect x="100" y="71" width="120" height="119" fill="#2456a6"/>
+  <text x="160" y="58" text-anchor="middle" class="val">90.76%</text>
+  <text x="160" y="212" text-anchor="middle" class="lbl">基线</text>
+  <text x="160" y="228" text-anchor="middle" class="sub">20,718 条</text>
+  <!-- all2 bar: 86.77 -> y = 190 - 4.77*13.6 = 125.1 -->
+  <rect x="330" y="125" width="120" height="65" fill="#7a93bd"/>
+  <text x="390" y="112" text-anchor="middle" class="val">86.77%</text>
+  <text x="390" y="212" text-anchor="middle" class="lbl">all2</text>
+  <text x="390" y="228" text-anchor="middle" class="sub">13,135 条</text>
+  <!-- all1 bar: 83.80 -> y = 190 - 1.8*13.6 = 165.5 -->
+  <rect x="560" y="166" width="120" height="24" fill="#b9c8dd"/>
+  <text x="620" y="153" text-anchor="middle" class="val">83.80%</text>
+  <text x="620" y="212" text-anchor="middle" class="lbl">all1</text>
+  <text x="620" y="228" text-anchor="middle" class="sub">16,791 条</text>
+  <!-- 差距标注 -->
+  <line x1="222" y1="71" x2="328" y2="71" class="ax" stroke-dasharray="4 3"/>
+  <line x1="222" y1="125" x2="328" y2="125" class="ax" stroke-dasharray="4 3"/>
+  <path d="M 275 71 v 50" stroke="#b3372b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="285" y="90" class="drop">−4.0pp</text>
+  <text x="285" y="106" class="sub">实体对覆盖</text>
+  <text x="285" y="120" class="sub">+ 训练量 −37%</text>
+  <line x1="452" y1="125" x2="558" y2="125" class="ax" stroke-dasharray="4 3"/>
+  <line x1="452" y1="166" x2="558" y2="166" class="ax" stroke-dasharray="4 3"/>
+  <path d="M 505 125 v 37" stroke="#b3372b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="515" y="142" class="drop">−3.0pp</text>
+  <text x="515" y="158" class="sub">疾病简称污染</text>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+      <path d="M0,0 L8,0 L4,7 z" fill="#b3372b"/>
+    </marker>
+  </defs>
+  <!-- 右侧标注 -->
+  <text x="780" y="90" class="sub">金标准测试集 3,680 条</text>
+  <text x="780" y="106" class="sub">人工复核 · 防泄漏</text>
+</svg>
+<figcaption>图 1 · 三模型金标准准确率。基线→all2 的 −4.0pp 由机制二解释（实体对覆盖差距 + 训练量），all2→all1 的 −3.0pp 由机制一解释（疾病简称污染）。两段差距相互独立，可分别验证。</figcaption>
+</figure>
+
+<!-- ================= 排除项 ================= -->
+<h2>三、先排除三个直觉解释</h2>
+<p>归因前先做排除法。以下三项在上一轮分析中提出过初步判断，本轮用修正后的匹配逻辑（修复了摘要文本提取的正则缺陷）逐项复核。</p>
+
+<h3>3.1 数据泄漏 —— <span class="chip o">排除，对比公平</span></h3>
+<p>用「实体对 + 摘要全文」精确匹配以及摘要级匹配，检查三个训练集与 gold_test 的重叠：</p>
+<table>
+<caption>表 2 · 泄漏复核（精确重叠 = 病原 + 疾病 + 摘要全文完全一致）</caption>
+<thead><tr><th>训练集</th><th class="c">精确重叠</th><th class="c">摘要级重叠</th><th class="c">实体对级暴露*</th></tr></thead>
+<tbody>
+<tr><td>基线 train.jsonl</td><td class="c num">0 条（0.0%）</td><td class="c num">0 篇</td><td class="c num">82.2%</td></tr>
+<tr><td>all1 gold_train</td><td class="c num">0 条（0.0%）</td><td class="c num">0 篇</td><td class="c num">53.6%</td></tr>
+<tr><td>all2 gold_train</td><td class="c num">0 条（0.0%）</td><td class="c num">0 篇</td><td class="c num">53.6%</td></tr>
+<tr><td>ten_class 原始 CSV</td><td class="c num">0 条（0.0%）</td><td class="c num">0 篇</td><td class="c">—</td></tr>
+</tbody>
+</table>
+<p class="tnote">* 实体对级暴露 = 测试集实体对（不同文献、同「病原—疾病」组合）出现在训练集中的比例，属正常泛化暴露而非泄漏，是后文机制二的核心变量。三个体系使用的文献集完全不重叠（摘要级 0），但实体对高度交叠。</p>
+<p><strong>结论：三个模型的对比是干净的，基线的 90.76% 不存在泄漏加成。</strong>金标准测试集对所有模型都是未见过的新文献。</p>
+
+<h3>3.2 标注口径冲突 —— <span class="chip o">排除，两批人工标注高度一致</span></h3>
+<p>此前一度认为「02 批与基座 40% 实体对冲突」，本轮按<strong>同一篇文献（PMID）内的同一实体对</strong>严格对比：</p>
+<table>
+<caption>表 3 · 补充批与 10000_3 基座的标签一致性（同 PMID + 同实体对）</caption>
+<thead><tr><th>对比</th><th class="c">交集对数</th><th class="c">标签一致</th><th class="c">一致率</th><th>冲突方向（Top）</th></tr></thead>
+<tbody>
+<tr><td>02 批 vs 10000_3</td><td class="c num">478</td><td class="c num">442</td><td class="c"><strong class="hl-good">92.5%</strong></td><td>机制研究→无明确定论 5、无明确→人群统计 4、提示性→转述 3（方向分散）</td></tr>
+<tr><td>0916 批 vs 10000_3</td><td class="c num">478</td><td class="c num">442</td><td class="c"><strong class="hl-good">92.5%</strong></td><td>同上（0916 是 02 的子集）</td></tr>
+</tbody>
+</table>
+<p>作为参照，<strong>同一实体对在不同文献间本来就会呈现标签摆动</strong>（同一「病原—疾病」对在不同研究语境下的关系类型确实不同）——所有数据集的摆动率高度一致：gold_test 44.1%、10000_3 基座 41.9%、02 批 44.2%、0916 批 43.7%、基线训练集 41.7%。<strong>补充批没有引入超出常态的自相矛盾。</strong>此前「40% 冲突」是把跨文献的语境差异误算成了口径冲突。</p>
+
+<h3>3.3 类别占比偏移 —— <span class="chip w">部分成立，但解释力有限</span></h3>
+<table>
+<caption>表 4 · 训练集与测试集的类别分布总变差（TV 距离，越小越接近）</caption>
+<thead><tr><th>训练集</th><th class="c">TV 距离</th><th class="c">益生菌占比</th><th class="c">共存案例占比</th><th class="c">准确率</th></tr></thead>
+<tbody>
+<tr><td>all2</td><td class="c"><strong class="hl-good">2.1pp（最近）</strong></td><td class="c num">4.1%</td><td class="c num">7.9%</td><td class="c num">86.77%</td></tr>
+<tr><td>基线</td><td class="c num">3.6pp</td><td class="c num">1.5%</td><td class="c num">10.3%</td><td class="c num">90.76%</td></tr>
+<tr><td>all1</td><td class="c num">4.0pp</td><td class="c"><span class="hl-bad">6.0%</span>（测试 4.0%）</td><td class="c num">6.5%（测试 8.6%）</td><td class="c num">83.80%</td></tr>
+</tbody>
+</table>
+<p><strong>决定性的反例：all2 的类别分布是三者中最接近测试集的（TV 2.1pp），准确率却仍比基线低 4pp。</strong>而基线（TV 3.6pp）与 all1（TV 4.0pp）分布偏离相当，准确率相差 7pp。类别占比偏移对 all1 的益生菌/共存失衡有一定贡献，但无法解释主要差距——必须到更结构性的层面找原因。</p>
+
+<!-- ================= 机制一 ================= -->
+<h2>四、机制一：疾病简称污染（解释 all1 − all2 = 3.0pp）</h2>
+<p>all1 与 all2 的训练数据 100% 同源（10000_3 基座 + 02/0916 补充），唯一差别是 all1 混入了 <strong>3,656 行 02 批「疾病简称版」数据</strong>（21.8% 训练量）。这批数据的问题不是标注错误，而是<strong>命名体系与测试集完全脱节</strong>：</p>
+
+<table>
+<caption>表 5 · 疾病命名体系匹配（补充批 vs 测试集疾病名表）</caption>
+<thead><tr><th>数据成分</th><th class="c">疾病名种数</th><th class="c">与测试集共享</th><th class="c">共享率</th><th>疾病名样例（Top）</th></tr></thead>
+<tbody>
+<tr>
+  <td><span class="hl-bad">02 批独有部分</span>（all1 多出的来源）</td>
+  <td class="c num">227</td><td class="c num">0</td><td class="c"><strong class="hl-bad">0%</strong></td>
+  <td class="num">uc(761)、inflammatory bowel disease(469)、ms(398)、multiple sclerosis (ms)(392)、crohn's(304)、ra(280)、sle(189)</td>
+</tr>
+<tr>
+  <td><span class="hl-good">0916 批（全称规范后）</span></td>
+  <td class="c num">120</td><td class="c num">102</td><td class="c"><strong class="hl-good">85%</strong></td>
+  <td class="num">ulcerative colitis(1262)、multiple sclerosis(630)、rheumatoid arthritis(499)…</td>
+</tr>
+<tr>
+  <td>gold_test（对照）</td>
+  <td class="c num">—</td><td class="c">—</td><td class="c">—</td>
+  <td class="num">ulcerative colitis(397)、rheumatoid arthritis(350)、multiple sclerosis(283)…（全部全称）</td>
+</tr>
+</tbody>
+</table>
+
+<p>这 3,656 行简称数据的<strong>三重伤害</strong>：</p>
+<ol class="rec">
+  <li><strong>监督信号无效</strong>：测试集 100% 使用全称，模型在训练中建立的「uc / ms / ra」词元先验在测试时一次都不会被激活，边际价值趋近于零；</li>
+  <li><strong>同实体对双形式近重复</strong>：同一「病原—疾病」关系在训练集中以「lactobacillus | uc」和「lactobacillus | ulcerative colitis」两种形式出现（all1 益生菌样本中 uc 138 条 vs ulcerative colitis 249 条），两种形式的标签分布并不对齐，等于给模型喂了自相矛盾的边界信号；</li>
+  <li><strong>挤占训练预算</strong>：21.8% 的训练量花在了无效形式上，等效于把有效数据（10000_3 + 0916）的 epochs 稀释了 22%。</li>
+</ol>
+<p>all1 比 all2 <em>多</em> 3,656 行数据、<em>少</em> 3.0pp 准确率——这是「数据更多反而更差」的直接实验证据，也回答了为什么 0916（02 的清洗子集）是两批补充数据中唯一有效的：它去掉的恰恰是这批零共享的简称数据。</p>
+
+<!-- ================= 机制二 ================= -->
+<h2>五、机制二：实体对覆盖差距（解释 all2 − 基线 = 4.0pp）</h2>
+<p>这是本轮分析最重要的新发现。all2 的类别分布最接近测试集（表 4）、标注口径与基座一致（表 3）、无泄漏（表 2），却仍差基线 4pp——差距藏在<strong>实体对空间的重叠度</strong>里。</p>
+<p>分类任务中，「训练时见过同一实体对（哪怕在不同文献里）」给模型提供了强先验：本轮测得同实体对跨文献的主标签一致性约 58%（摆动率 41–44% 的补数），远高于从摘要重新推理的基线水平。三个训练集对测试集实体对的覆盖差距悬殊：</p>
+
+<figure>
+<svg viewBox="0 0 880 330" width="100%" role="img" aria-label="各类别实体对同方向覆盖率对比">
+  <style>
+    .lbl { font: 12px "Microsoft YaHei",sans-serif; fill:#2a3542; }
+    .sub { font: 11px "Microsoft YaHei",sans-serif; fill:#8a94a3; }
+    .val { font: 700 11.5px "Microsoft YaHei",sans-serif; }
+    .ax { stroke:#c8d2de; stroke-width:1; }
+    .lg { font: 12px "Microsoft YaHei",sans-serif; }
+  </style>
+  <!-- 图例 -->
+  <rect x="70" y="8" width="14" height="14" fill="#2456a6"/><text x="90" y="20" class="lg">基线训练集</text>
+  <rect x="180" y="8" width="14" height="14" fill="#c8a335"/><text x="200" y="20" class="lg">all1 / all2 训练集</text>
+  <text x="330" y="20" class="sub">同方向覆盖率 = 测试集该类实体对中，训练集含同实体对且含同标签的比例</text>
+  <!-- 网格: x 70..820, 0%..100% -> 7.5px/% -->
+  <g>
+    <line x1="70" y1="40" x2="70" y2="300" class="ax"/>
+    <line x1="245" y1="40" x2="245" y2="300" class="ax" stroke-dasharray="2 5"/>
+    <line x1="420" y1="40" x2="420" y2="300" class="ax" stroke-dasharray="2 5"/>
+    <line x1="595" y1="40" x2="595" y2="300" class="ax" stroke-dasharray="2 5"/>
+    <line x1="770" y1="40" x2="770" y2="300" class="ax" stroke-dasharray="2 5"/>
+    <line x1="70" y1="300" x2="820" y2="300" class="ax"/>
+    <text x="70" y="316" text-anchor="middle" class="sub">0%</text>
+    <text x="245" y="316" text-anchor="middle" class="sub">25%</text>
+    <text x="420" y="316" text-anchor="middle" class="sub">50%</text>
+    <text x="595" y="316" text-anchor="middle" class="sub">75%</text>
+    <text x="770" y="316" text-anchor="middle" class="sub">100%</text>
+  </g>
+  <!-- 数据行: y from 52, step 25. bar h 8/8, gap4. base值先, all值后 -->
+  <!-- 无明确定论 81.5/52.9 -->
+  <text x="64" y="62" text-anchor="end" class="lbl">无明确定论</text>
+  <rect x="70" y="52" width="611" height="8" fill="#2456a6"/>
+  <rect x="70" y="62" width="397" height="8" fill="#c8a335"/>
+  <text x="687" y="61" class="val" fill="#2456a6">81.5</text><text x="473" y="71" class="val" fill="#9a7d1e">52.9</text>
+  <!-- 转述结论 86.8/41.7 -->
+  <text x="64" y="87" text-anchor="end" class="lbl">转述结论</text>
+  <rect x="70" y="77" width="651" height="8" fill="#2456a6"/>
+  <rect x="70" y="87" width="313" height="8" fill="#c8a335"/>
+  <text x="727" y="86" class="val" fill="#2456a6">86.8</text><text x="389" y="96" class="val" fill="#9a7d1e">41.7</text>
+  <!-- 共存案例 82.3/32.5 -->
+  <text x="64" y="112" text-anchor="end" class="lbl">共存案例</text>
+  <rect x="70" y="102" width="617" height="8" fill="#2456a6"/>
+  <rect x="70" y="112" width="244" height="8" fill="#c8a335"/>
+  <text x="693" y="111" class="val" fill="#2456a6">82.3</text><text x="320" y="121" class="val" fill="#9a7d1e">32.5</text>
+  <!-- 提示性关联 77.3/26.4 -->
+  <text x="64" y="137" text-anchor="end" class="lbl">提示性关联</text>
+  <rect x="70" y="127" width="580" height="8" fill="#2456a6"/>
+  <rect x="70" y="137" width="198" height="8" fill="#c8a335"/>
+  <text x="656" y="136" class="val" fill="#2456a6">77.3</text><text x="274" y="146" class="val" fill="#9a7d1e">26.4</text>
+  <!-- 人群统计 67.4/23.7 -->
+  <text x="64" y="162" text-anchor="end" class="lbl">人群统计</text>
+  <rect x="70" y="152" width="506" height="8" fill="#2456a6"/>
+  <rect x="70" y="162" width="178" height="8" fill="#c8a335"/>
+  <text x="582" y="161" class="val" fill="#2456a6">67.4</text><text x="254" y="171" class="val" fill="#9a7d1e">23.7</text>
+  <!-- 机制研究 72.1/29.4 -->
+  <text x="64" y="187" text-anchor="end" class="lbl">机制研究</text>
+  <rect x="70" y="177" width="541" height="8" fill="#2456a6"/>
+  <rect x="70" y="187" width="221" height="8" fill="#c8a335"/>
+  <text x="617" y="186" class="val" fill="#2456a6">72.1</text><text x="297" y="196" class="val" fill="#9a7d1e">29.4</text>
+  <!-- 干预验证 79.2/12.5 -->
+  <text x="64" y="212" text-anchor="end" class="lbl">干预验证</text>
+  <rect x="70" y="202" width="594" height="8" fill="#2456a6"/>
+  <rect x="70" y="212" width="94" height="8" fill="#c8a335"/>
+  <text x="670" y="211" class="val" fill="#2456a6">79.2</text><text x="170" y="221" class="val" fill="#9a7d1e">12.5</text>
+  <!-- 否定 62.8/20.5 -->
+  <text x="64" y="237" text-anchor="end" class="lbl">否定</text>
+  <rect x="70" y="227" width="471" height="8" fill="#2456a6"/>
+  <rect x="70" y="237" width="154" height="8" fill="#c8a335"/>
+  <text x="547" y="236" class="val" fill="#2456a6">62.8</text><text x="230" y="246" class="val" fill="#9a7d1e">20.5</text>
+  <!-- 无法判定 49.1/20.8 -->
+  <text x="64" y="262" text-anchor="end" class="lbl">无法判定</text>
+  <rect x="70" y="252" width="368" height="8" fill="#2456a6"/>
+  <rect x="70" y="262" width="156" height="8" fill="#c8a335"/>
+  <text x="444" y="261" class="val" fill="#2456a6">49.1</text><text x="232" y="271" class="val" fill="#9a7d1e">20.8</text>
+  <!-- 益生菌 43.6/43.6 唯一持平 -->
+  <text x="64" y="287" text-anchor="end" class="lbl">益生菌 ★</text>
+  <rect x="70" y="277" width="327" height="8" fill="#2456a6"/>
+  <rect x="70" y="287" width="327" height="8" fill="#c8a335"/>
+  <text x="403" y="286" class="val" fill="#2456a6">43.6</text><text x="403" y="296" class="val" fill="#9a7d1e">43.6</text>
+</svg>
+<figcaption>图 2 · 各测试类别的实体对同方向覆盖率：基线（蓝）vs all1/all2（黄）。除益生菌（★，两者持平 43.6%）外，基线在全部九个类别上领先 30–67 个百分点。低频类（干预验证 12.5%、否定 20.5%）差距最大——这正是宏平均召回降幅深于总体准确率的结构性原因。分母为测试集各类别的实体对数（无明确定论 1,548 对 … 干预验证 24 对）。</figcaption>
+</figure>
+
+<p>为什么基线的覆盖高得多？两个体系的数据生产方式决定了覆盖面：</p>
+<ul style="margin:8px 0 8px 22px; color:#2a3542;">
+  <li><strong>基线（ten_class）</strong>：5,000 条人工种子 + AI 扩充。AI 扩充从<strong>大批量文献</strong>中自动抽取「病原—疾病」对并按统一标准标注，实体对铺得广（20,718 条覆盖测试 82.2% 的实体对）；</li>
+  <li><strong>all1/all2（10000_3 + 补充）</strong>：人工标注精度高，但<strong>文献覆盖面窄</strong>（13,135–16,791 条仅覆盖 53.6%），且 02/0916 补充刻意聚焦少数类（益生菌、UC、MS），没有拓宽实体对空间——all1 比 all2 多 3,656 行，实体对覆盖率纹丝不动（同为 53.6%）。</li>
+</ul>
+<p>叠加因素：all2 训练量比基线少 37%（13,135 vs 20,718）。但训练量不是主因——all1（16,791 条，仅比基线少 19%）比数据量更少的 all2 还低 3pp，说明<strong>在这个实验里，「数据是否对得上测试的实体对空间」比「数据量」更重要</strong>。</p>
+
+<div class="keybox">
+  <p><strong>机制二的本质：</strong>「全人工不如 AI 扩充」是一种表象。基线赢在<strong>广度</strong>——AI 扩充用统一标准把实体对先验铺满了测试空间；新体系人工数据赢在单条精度，但文献抽样窄、实体对覆盖只有对手的 2/3，近一半测试实体对只能靠模型现场从摘要推理，错误率随之上升。</p>
+</div>
+
+<!-- ================= 机制三 ================= -->
+<h2>六、机制三：益生菌悖论——样本多 3 倍，召回反降 8.1pp</h2>
+<p>益生菌是最反直觉的类别：基线仅 320 条益生菌样本（1.5%）召回 84.5%；all1 有 1,002 条（6.0%，3.1 倍），召回反而降到 76.4%。如果标签干净、样本对味，份额上升应带来召回提升——本轮把这件事拆开验证：</p>
+
+<table>
+<caption>表 6 · 益生菌补充的「名义投入 vs 有效信号」对照</caption>
+<thead><tr><th>验证维度</th><th class="c">基线</th><th class="c">all1</th><th>判读</th></tr></thead>
+<tbody>
+<tr>
+  <td>益生菌训练样本</td><td class="c num">320 条（1.5%）</td><td class="c num">1,002 条（6.0%）</td>
+  <td>投入 3.1 倍</td>
+</tr>
+<tr>
+  <td>益生菌召回（金标准）</td><td class="c num"><strong>84.5%</strong></td><td class="c num"><strong>76.4%</strong></td>
+  <td><span class="hl-bad">产出 −8.1pp</span></td>
+</tr>
+<tr>
+  <td>测试益生菌实体对的同方向覆盖</td><td class="c num">51 / 117 对</td><td class="c num">51 / 117 对</td>
+  <td><strong>补充后没有增加</strong>（覆盖率同为 43.6%）</td>
+</tr>
+<tr>
+  <td>覆盖对上的噪信比（无明确:益生菌信号条数）</td><td class="c num">1.56</td><td class="c num">1.06</td>
+  <td>纯度略改善</td>
+</tr>
+<tr>
+  <td>补充批益生菌中疾病为简称形式</td><td class="c">—</td><td class="c num"><span class="hl-bad">443 / 1,274（35%）</span></td>
+  <td>uc(212)、ms(52) 等形式测试时不存在</td>
+</tr>
+<tr>
+  <td>经典乳酸菌属占比（测试集为 56%）</td><td class="c num">28%</td><td class="c num"><span class="hl-warn">70%（02 批）</span></td>
+  <td>病原构成窄化</td>
+</tr>
+</tbody>
+</table>
+
+<p>三个机制叠加，解释了数量优势为何没有兑现：</p>
+<ol class="rec">
+  <li><strong>35% 的补充样本用的是疾病简称</strong>（uc、ms、sle、crohn's…），这些样本对全称形式的测试集实体对<strong>贡献不了覆盖</strong>——名义上 02 批有 701 个益生菌对、与测试益生菌对有 98 个交集，但经过简称形式失配 + PMID 防泄漏切分后，all1 训练集对测试益生菌对提供的同方向信号仍是 51 对，与基线分毫不差；</li>
+  <li><strong>病原构成窄化</strong>：02 批益生菌 70% 集中在教科书式乳酸菌属（lactobacillus 123 条、bifidobacterium 83 条、l. plantarum 50 条…），而测试集益生菌病原更多样（经典属 56%，另有幽门螺杆菌 7 条、E. coli Nissle 5 条等非典型益生菌）。模型从补充批学到的是「乳酸菌属 → 益生菌」的窄模式，泛化到非典型益生菌时失效——幽门螺杆菌在<strong>三个</strong>训练集中都是清一色的「无明确定论」信号（基线 229:0、all1 193:0），而测试集偏偏有 7 条标为益生菌，这是任务本身的硬骨头，但窄化训练让模型整体先验更偏，边缘损失更大；</li>
+  <li><strong>信号同比例放大而非纯化</strong>：all1 中 lactobacillus 的信号结构是「无明确定论 142 条 : 益生菌 84 条」（1.69:1），基线是 28:19（1.47:1）——补充把正负两类信号一起放大了 4–5 倍，益生菌决策边界的净清晰度不升反微降。</li>
+</ol>
+
+<div class="limit">
+  <b>证据边界：</b>金标准测试集的逐样本预测文件留存于超算，本轮基于本地数据完成了全部数据侧验证；益生菌召回差（84.5% → 76.4%，约 12 条样本）的逐条错误归因无法在本地复现，上述三个机制为<strong>数据侧可量化证据支持的机制推断</strong>，其中机制 ①（简称失配导致覆盖零增益）与 ②（病原窄化）有直接测量值支撑，机制 ③ 的方向由信号比数据指示。
+</div>
+
+<!-- ================= 总览 ================= -->
+<h2>七、因果链总览</h2>
+<div class="flow">
+  <div class="node">
+    <h4>02 批人工补充数据</h4>
+    <p>类别均衡策略：定向补充益生菌等少数类</p>
+    <p>10,031 条，其中 5,279 条为「疾病简称版」独有</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node" style="border-color:#b3372b; background:#fdf6f5;">
+    <h4 style="color:#b3372b;">混入 all1：简称污染</h4>
+    <p>3,656 行简称数据，疾病名表与测试集 <b>0/227</b> 共享</p>
+    <p>无效监督 + 双形式近重复 + 挤占 22% 训练预算</p>
+    <p class="delta d-bad">→ all1 比 all2 低 3.0pp</p>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node" style="border-color:#b3372b; background:#fdf6f5;">
+    <h4 style="color:#b3372b;">新体系 vs 旧体系：覆盖差距</h4>
+    <p>人工数据文献抽样窄，实体对覆盖 <b>53.6%</b> vs 基线 <b>82.2%</b></p>
+    <p>九个类别同方向覆盖差 30–67pp；训练量 −37%</p>
+    <p class="delta d-bad">→ all2 比基线低 4.0pp</p>
+  </div>
+  <div class="arrow">⇒</div>
+  <div class="node" style="background:#eef3f9;">
+    <h4>最终差距 −7.0pp</h4>
+    <p>all1 83.80% vs 基线 90.76%</p>
+    <p>益生菌召回 −8.1pp：简称 35% + 病原窄化 70% + 信号未纯化</p>
+  </div>
+</div>
+
+<!-- ================= 修正 ================= -->
+<h2>八、对上一份《训练偏差分析报告》的修正</h2>
+<p>上一份报告（2026-09-20 上午）的结论是「数据偏移（类别占比 + 样本特征不对味）」，方向正确但机制模糊。本轮分析做了三处修正与具体化：</p>
+<table>
+<caption>表 7 · 结论演进</caption>
+<thead><tr><th style="width:30%;">上一份报告</th><th>本轮修正 / 具体化</th></tr></thead>
+<tbody>
+<tr><td>「样本特征偏移，学的和考的不对味」（笼统）</td><td>具体化为两个可测量机制：<strong>疾病简称与测试命名体系零共享</strong>（机制一）与<strong>实体对空间覆盖 53.6% vs 82.2%</strong>（机制二）</td></tr>
+<tr><td>「all1 塞了太多益生菌样本（6.0% vs 测试 4.0%）」暗示数量失衡是问题</td><td>修正：益生菌对覆盖（51/117）与噪信比（1.06）在补充后<strong>并未恶化</strong>，问题在<strong>形式</strong>（35% 简称、病原窄化到经典乳酸菌属 70%），不在数量</td></tr>
+<tr><td>未识别 all2 与基线的差距来源</td><td>新增：all2 类别分布最近（TV 2.1pp）仍差 4pp，主因是<strong>实体对覆盖差距</strong>，即 AI 扩充的广度优势</td></tr>
+<tr><td>排除口径冲突（90.5% 一致率）</td><td>确认并更精确：<strong>92.5%</strong>（442/478，同 PMID 同实体对），各批次摆动率 41.9–44.2% 与金标准一致</td></tr>
+</tbody>
+</table>
+
+<!-- ================= 建议 ================= -->
+<h2>九、可行动建议</h2>
+<ol class="rec">
+  <li><strong>生产继续使用基线模型</strong>（旧测试集 93.1%、金标准 90.76%），维持现有部署；</li>
+  <li><strong>合并训练是下一个最有希望的实验</strong>：ten_class（广度）+ 10000_3/0916（新体系精度，口径一致率已验证 92.5%）合并训练。机制二预测：新体系数据补上基线的单条精度短板，基线数据保住实体对覆盖，有望突破 90.76%；</li>
+  <li><strong>数据入库规范固化三条硬规则</strong>：① 疾病/病原一律全称规范（0916 的做法，疾病名表共享率 0% → 85%）；② 少数类补充不得窄化病原谱（维持测试集级别的病原多样性）；③ 补充后验收「测试实体对同方向覆盖率」是否实际提升（本轮 all1 补了 3,656 行覆盖率零增长，就是缺少这道验收）；</li>
+  <li><strong>幽门螺杆菌等非典型益生菌</strong>是跨模型的共同短板（三个训练集均零益生菌信号、测试集有 7 条），若该类别重要，需定向补充人工标注样本，而不是靠数量堆砌经典益生菌。</li>
+</ol>
+
+<!-- ================= 附录 ================= -->
+<h2>附录 · 数据与方法</h2>
+<table>
+<caption>表 8 · 本轮分析的数据资产</caption>
+<thead><tr><th>材料</th><th class="c">规模</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>gold_test.jsonl（金标准测试集）</td><td class="c num">3,680 条</td><td>三模型统一评估真值（人工复核）</td></tr>
+<tr><td>标注结果_新体系_含原文10000_3.csv</td><td class="c num">14,550 对</td><td>新体系基座（展开去重后）</td></tr>
+<tr><td>02_split_4000.csv / 0916 去简称版</td><td class="c num">10,031 / 4,752 对</td><td>补充批两版本（简称 / 全称）</td></tr>
+<tr><td>ten_class_train.csv / train.jsonl</td><td class="c num">20,718 条</td><td>基线训练数据（旧体系）</td></tr>
+<tr><td>gold_train_all1/all2.jsonl</td><td class="c num">16,791 / 13,135</td><td>防泄漏训练集（按 PMID 切分剔除 dev/test）</td></tr>
+</tbody>
+</table>
+<p class="tnote">方法要点：实体对归属用「（病原, 疾病）+ 摘要全文」双键匹配；泄漏检查覆盖精确（双键）、摘要级、文献级三层；口径一致性按同 PMID 内同实体对严格对比；摆动率 = 1 − 多标签实体对的主标签占比（按对平均）。分析中修复了此前摘要提取正则的贪婪匹配缺陷（模板尾部混入摘要导致跨格式比对失效），本轮全部结论基于修复后的重算结果。</p>
+<p class="tnote">评估数字来源：金标准准确率与益生菌召回为超算 swift infer + calc_acc.py 输出（2026-09-19/20 作业）；模型侧逐样本明细留存于超算 output/，本轮数据侧全部指标由本地脚本重算，日志见 reports/analysis_log_round1–3.txt，脚本见 scripts/gold_attribution*.py。</p>
+
+<footer>
+  病原体—疾病关系分类 · 数据增强实验归因分析 · 2026-09-20 · 生成于 TRAE<br>
+  相关文档：病原体疾病关系分类_数据增强实验总结报告.docx · 训练偏差分析报告.docx（本轮对其结论的修正见表 7）
+</footer>
+
+</div>
+</body>
+</html>

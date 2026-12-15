@@ -1,0 +1,98 @@
+﻿==============================================================================
+加载 (修复文本提取)...
+  10000_3 14,550 | 02 10,031 | 0916 4,752 | ten_class 20,718 | gold_test 3,680 (失败0) | all1 16,791 | all2 13,135 | base 20,718
+
+==============================================================================
+G1a. 训练集成分归属 (实体对+摘要 匹配 CSV 批次)
+  all1 训练集 (16,791): 10000_3基座 10,229 (60.9%) | 02补充 3,656 (21.8%) | 0916补充 2,906 (17.3%)
+  all2 训练集 (13,135): 10000_3基座 10,229 (77.9%) | 0916补充 2,906 (22.1%)
+
+G1b. 泄漏复核 (修复后, 含 CSV 干净文本)
+  基线 train.jsonl     精确重叠    0 ( 0.0%) 同标签   0.0% | 摘要级重叠    0 篇
+  all1 gold_train    精确重叠    0 ( 0.0%) 同标签   0.0% | 摘要级重叠    0 篇
+  all2 gold_train    精确重叠    0 ( 0.0%) 同标签   0.0% | 摘要级重叠    0 篇
+  ten_class(csv)     精确重叠    0 ( 0.0%) | 摘要级重叠    0 篇
+  基线 train.jsonl     实体对级暴露 1849/2250 对 (82.2%)  [正常泛化, 非泄漏]
+  all1 gold_train    实体对级暴露 1206/2250 对 (53.6%)  [正常泛化, 非泄漏]
+  all2 gold_train    实体对级暴露 1206/2250 对 (53.6%)  [正常泛化, 非泄漏]
+
+==============================================================================
+G2. 益生菌: gold_test 实体对在各训练集中的标签方向
+  gold_test 益生菌 148 条, 117 个实体对
+  基线train    暴露 69 对 | 含益生菌信号 51 | 仅反向信号 18
+      反向: bacillus calmette-guerin | oral lichen planus -> {'无明确定论': 1}
+      反向: helicobacter pylori | microscopic colitis -> {'无明确定论': 1}
+      反向: hepatitis b virus (hbv) | sjögren's syndrome -> {'干预验证': 1, '无明确定论': 2}
+      反向: hepatitis b virus | systemic lupus erythematosus -> {'无明确定论': 10, '机制研究': 1}
+      反向: toxoplasma gondii | systemic lupus erythematosus -> {'无明确定论': 2, '人群统计': 1}
+      反向: helicobacter pylori | autoimmune gastritis -> {'无明确定论': 29, '提示性关联': 2, '共存案例': 3, '否定': 3, '人群统计': 1, '转述结论': 2, '干预验证': 2, '机制研究': 1}
+      反向: bifidobacteria | ulcerative colitis -> {'无明确定论': 4}
+      反向: eubacterium hallii | ulcerative colitis -> {'无法判定': 1}
+  all1训练     暴露 77 对 | 含益生菌信号 51 | 仅反向信号 26
+      反向: lactobacillus casei | psoriasis -> {'无明确定论': 1}
+      反向: escherichia coli | uveitis -> {'否定': 1, '无明确定论': 2}
+      反向: hepatitis b virus (hbv) | multiple sclerosis -> {'无明确定论': 2, '否定': 1}
+      反向: hepatitis b virus (hbv) | systemic lupus erythematosus -> {'无明确定论': 3, '人群统计': 1}
+      反向: staphylococcus epidermidis | psoriasis -> {'无明确定论': 1}
+      反向: chlamydia trachomatis | reactive arthritis -> {'否定': 1, '转述结论': 5, '机制研究': 3, '无明确定论': 5, '人群统计': 2, '共存案例': 2, '干预验证': 3}
+      反向: helicobacter pylori | microscopic colitis -> {'无法判定': 1}
+      反向: hepatitis b virus (hbv) | sjögren's syndrome -> {'无明确定论': 3}
+  all2训练     暴露 77 对 | 含益生菌信号 51 | 仅反向信号 26
+      反向: lactobacillus casei | psoriasis -> {'无明确定论': 1}
+      反向: escherichia coli | uveitis -> {'否定': 1, '无明确定论': 2}
+      反向: hepatitis b virus (hbv) | multiple sclerosis -> {'无明确定论': 2, '否定': 1}
+      反向: hepatitis b virus (hbv) | systemic lupus erythematosus -> {'无明确定论': 3, '人群统计': 1}
+      反向: staphylococcus epidermidis | psoriasis -> {'无明确定论': 1}
+      反向: chlamydia trachomatis | reactive arthritis -> {'否定': 1, '转述结论': 5, '机制研究': 3, '无明确定论': 5, '人群统计': 2, '共存案例': 2, '干预验证': 3}
+      反向: helicobacter pylori | microscopic colitis -> {'无法判定': 1}
+      反向: hepatitis b virus (hbv) | sjögren's syndrome -> {'无明确定论': 3}
+
+  gold_test 益生菌 Top 病原在各训练集中的标签分布:
+    lactobacillus (test中益生菌 16 条): base={'无明确定论': 28, '益生菌': 19}  all1={'无明确定论': 142, '益生菌': 84}  all2={'无明确定论': 66, '益生菌': 42}  
+    helicobacter pylori (test中益生菌 7 条): base={'无明确定论': 229, '转述结论': 32}  all1={'无明确定论': 193, '否定': 28}  all2={'无明确定论': 155, '提示性关联': 25}  
+    bifidobacterium (test中益生菌 7 条): base={'无明确定论': 18, '益生菌': 11}  all1={'无明确定论': 62, '益生菌': 59}  all2={'无明确定论': 31, '益生菌': 30}  
+    lactobacillus casei (test中益生菌 5 条): base={'无明确定论': 6, '益生菌': 4}  all1={'无明确定论': 48, '益生菌': 27}  all2={'无明确定论': 27, '益生菌': 15}  
+    escherichia coli nissle 1917 (test中益生菌 5 条): base={'益生菌': 8, '否定': 1}  all1={'益生菌': 27, '无明确定论': 15}  all2={'益生菌': 17}  
+    bifidobacteria (test中益生菌 4 条): base={'无明确定论': 4, '共存案例': 1}  all1={'无明确定论': 31, '益生菌': 30}  all2={'无明确定论': 16, '益生菌': 14}  
+    bifidobacterium longum (test中益生菌 4 条): base={'无明确定论': 2, '益生菌': 1}  all1={'无明确定论': 15, '益生菌': 8}  all2={'无明确定论': 8, '益生菌': 4}  
+    lactobacillus rhamnosus (test中益生菌 4 条): base={'益生菌': 2, '无明确定论': 2}  all1={'益生菌': 29, '无明确定论': 28}  all2={'益生菌': 12, '无明确定论': 11}  
+
+==============================================================================
+G3. all2 vs base: TV 距离最近(2.1pp)却差 4pp, 拆解差异来源
+  训练量: base 20,718 vs all2 13,135 (all2 少 37%)
+
+  各测试类别的实体对同方向覆盖率 (训练集含该实体对且含同标签):
+    无明确定论    (test 1548 对): base  81.5%  all1  52.9%  all2  52.9%  
+    转述结论     (test 235 对): base  86.8%  all1  41.7%  all2  41.7%  
+    共存案例     (test 277 对): base  82.3%  all1  32.5%  all2  32.5%  
+    人群统计     (test 190 对): base  67.4%  all1  23.7%  all2  23.7%  
+    提示性关联    (test 110 对): base  77.3%  all1  26.4%  all2  26.4%  
+    机制研究     (test  68 对): base  72.1%  all1  29.4%  all2  29.4%  
+    否定       (test  78 对): base  62.8%  all1  20.5%  all2  20.5%  
+    益生菌      (test 117 对): base  43.6%  all1  43.6%  all2  43.6%  
+    无法判定     (test  53 对): base  49.1%  all1  20.8%  all2  20.8%  
+    干预验证     (test  24 对): base  79.2%  all1  12.5%  all2  12.5%  
+
+  训练集边界类占比 (无明确定论+无法判定+否定 = 模糊区):
+    base   无明确 62.1% 无法判定 1.4% 否定 2.4% | 合计 66.0%
+    all1   无明确 61.9% 无法判定 2.0% 否定 3.4% | 合计 67.3%
+    all2   无明确 63.0% 无法判定 1.6% 否定 2.9% | 合计 67.4%
+
+  摘要长度分布 (字符): 
+    gold_test    P10=  911 P50= 1598 P90= 2382 均值=1642
+    base train   P10=  945 P50= 1643 P90= 2335 均值=1660
+    all2 train   P10=  906 P50= 1595 P90= 2363 均值=1687
+    10000_3      P10=  859 P50= 1530 P90= 2238 均值=1607
+    0916         P10= 1238 P50= 1761 P90= 2676 均值=1924
+    02           P10= 1253 P50= 1764 P90= 2681 均值=1933
+
+==============================================================================
+G4. all1 比 all2 多的 3,656 行 (02独有成分) 有什么问题
+  02 独有(不在0916/基座): 5,279 条
+  类别构成: 无明确定论 3087 (58.5%), 益生菌 682 (12.9%), 人群统计 405 (7.7%), 转述结论 270 (5.1%), 否定 254 (4.8%), 无法判定 178 (3.4%), 提示性关联 160 (3.0%), 机制研究 133 (2.5%), 共存案例 74 (1.4%), 干预验证 36 (0.7%)
+  02独有 Top 疾病: uc(761), inflammatory bowel disease(469), ms(398), multiple sclerosis (ms)(392), crohn's disease(306), crohn's(304), ra(280), lupus erythematosus(219), celiac(190), sle(189)
+  0916   Top 疾病: ulcerative colitis(1262), multiple sclerosis(630), rheumatoid arthritis(499), systemic lupus erythematosus(278), psoriasis(234), celiac disease(193), autoimmune hepatitis(83), reactive arthritis(79), guillain-barré syndrome(77), kawasaki disease(77)
+  test   Top 疾病: ulcerative colitis(397), rheumatoid arthritis(350), multiple sclerosis(283), psoriasis(260), systemic lupus erythematosus(249), guillain-barré syndrome(160), uveitis(101), sarcoidosis(96), celiac disease(75), sjögren's syndrome(75)
+  疾病名表: 02独有 227 种 | 与测试集共享 0 | 0916 120 种 | 与测试集共享 102
+
+完成。

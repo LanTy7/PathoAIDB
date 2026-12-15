@@ -1,0 +1,4 @@
+{"messages": [{"role": "user", "content": "浙江的省会在哪里？"}, {"role": "assistant", "content": "浙江的省会是杭州。"}]}
+{"messages": [{"role": "system", "content": "你是一个乐于助人的助手"}, {"role": "user", "content": "给我写一首关于秋天的短诗"}, {"role": "assistant", "content": "秋风起兮白云飞，\n草木黄落兮雁南归。\n山明水净夜来霜，\n数树深红出浅黄。"}]}
+{"messages": [{"role": "user", "content": "<image>这张图片里有什么？"}, {"role": "assistant", "content": "图片中有一只小猫在草地上玩耍。"}], "images": ["/绝对路径/cat.jpg"]}
+{"messages": [{"role": "user", "content": "用Python写一个快速排序"}, {"role": "assistant", "content": "```python\ndef quick_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    mid = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quick_sort(left) + mid + quick_sort(right)\n```\n该实现平均时间复杂度为 O(n log n)。"}]}

@@ -8,11 +8,11 @@
 #   - 输出: output/eval_pred.jsonl + output/eval_pred_detail.jsonl + 指标打印
 #
 # 用法（均可环境变量覆盖）:
-#   sbatch eval_slurm.sh
-#   OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh            # 评估基线模型
+#   sbatch eval/eval_slurm.sh
+#   OUTROOT=./output/Qwen3.8-27B-lora sbatch eval/eval_slurm.sh      # 评估基线模型
 #   ADAPTER_DIR=./output/.../checkpoint-XXX TEST_DATA=./data/test.jsonl \
-#     RESULT=./output/test_pred.jsonl sbatch eval_slurm.sh             # 评估旧测试集
-#   TEST_DATA=./data/test_fixed.jsonl sbatch eval_slurm.sh             # 评估修正版测试集
+#     RESULT=./output/test_pred.jsonl sbatch eval/eval_slurm.sh       # 评估旧测试集
+#   TEST_DATA=./data/test_fixed.jsonl sbatch eval/eval_slurm.sh       # 评估修正版测试集
 #
 # 对比基准（旧集群，重训后按新结果重新建立）: 基线 90.76% / mix 91.58%（gold_test）
 # ============================================================================
@@ -26,7 +26,18 @@
 #SBATCH --output=logs/eval_%j.log
 
 set -euo pipefail
-cd "${SLURM_SUBMIT_DIR:-$PWD}"
+
+# ---- 定位项目根目录（支持在项目根目录或子目录执行 sbatch）----
+_sd="${SLURM_SUBMIT_DIR:-$PWD}"
+if [ -d "$_sd/data" ] && [ -d "$_sd/scripts" ]; then
+    ROOT="$_sd"
+elif [ -d "$_sd/../data" ] && [ -d "$_sd/../scripts" ]; then
+    ROOT="$(cd "$_sd/.." && pwd)"
+else
+    echo "[ERROR] 请在项目根目录执行 sbatch（例如: sbatch eval/eval_slurm.sh）" >&2
+    exit 1
+fi
+cd "$ROOT"
 mkdir -p logs output
 
 # ---- 定位 qwen 环境 ----
@@ -36,7 +47,7 @@ for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
          "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash env/setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 
 # ---- 配置 ----

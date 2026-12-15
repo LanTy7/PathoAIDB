@@ -5,13 +5,12 @@
 # Python : 3.12 (flash-linear-attention 硬性要求 3.12,
 #           见 https://github.com/fla-org/flash-linear-attention/issues/121)
 #
-# 单独创建(不推荐, 推荐用 setup.sh 一键部署):
-#   conda env create -f environment.yml
+# 单独创建(不推荐, 推荐用 env/setup.sh 一键部署):
+#   cd env && conda env create -f environment.yml   # 需在 env/ 目录下执行（-r requirements.txt 为相对路径）
 #   conda activate qwen
 #
-# 注意: PyTorch 的 CUDA 版本需与超算的驱动/CUDA 匹配,
-#       推荐使用 setup.sh, 它会按 TORCH_INDEX 安装 torch 并
-#       处理需要编译的依赖 (flash-attn / causal-conv1d)。
+# 注意: env/setup.sh 已固定安装 torch 2.6.0+cu124（PyPI 版即 cu124 构建），
+#       默认不编译 flash-attn / causal-conv1d（训练用 sdpa 即可）。
 # ============================================================================
 name: qwen
 channels:

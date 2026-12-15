@@ -3,10 +3,15 @@
 # 推理测试 (训练前后均可使用, 验证环境/模型/adapter 是否正常)
 #
 # 用法 (先 conda activate qwen):
-#   bash infer_test.sh                      # 只测基座模型
-#   ADAPTER_DIR=./output/.../checkpoint-xxx bash infer_test.sh   # 测 LoRA 效果
+#   bash infer/infer_test.sh                      # 只测基座模型
+#   ADAPTER_DIR=./output/.../checkpoint-xxx bash infer/infer_test.sh   # 测 LoRA 效果
 # ============================================================================
 set -euo pipefail
+
+# ---- 定位项目根目录（以脚本位置为准，任意 cwd 均可运行）----
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT"
 
 MODEL_DIR="${MODEL_DIR:-./Qwen3.8-27B-FP8}"
 EXTRA_ARGS=()

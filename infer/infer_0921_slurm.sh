@@ -9,8 +9,8 @@
 # 模型: 默认取 output/Qwen3.8-27B-lora-mix 中最优 checkpoint；可用 ADAPTER_DIR 覆盖
 #
 # 用法:
-#   FILE_ID=06 sbatch infer_0921_slurm.sh
-#   for i in $(seq 0 9); do FILE_ID=02 SHARD_ID=$i SHARD_TOTAL=10 sbatch infer_0921_slurm.sh; done
+#   FILE_ID=06 sbatch infer/infer_0921_slurm.sh
+#   for i in $(seq 0 9); do FILE_ID=02 SHARD_ID=$i SHARD_TOTAL=10 sbatch infer/infer_0921_slurm.sh; done
 #
 # 规模参考（单卡 A800，约 500 token/对、~2000 token/s；新集群单作业上限 7 天）:
 #   06: 44万对 ~25-30h；05: 126万对；04: 117万对；03: 123万对；01: 120万对；02: 169万对
@@ -26,7 +26,18 @@
 #SBATCH --output=logs/infer0921_%j.log
 
 set -euo pipefail
-cd "${SLURM_SUBMIT_DIR:-$PWD}"
+
+# ---- 定位项目根目录（支持在项目根目录或子目录执行 sbatch）----
+_sd="${SLURM_SUBMIT_DIR:-$PWD}"
+if [ -d "$_sd/data" ] && [ -d "$_sd/scripts" ]; then
+    ROOT="$_sd"
+elif [ -d "$_sd/../data" ] && [ -d "$_sd/../scripts" ]; then
+    ROOT="$(cd "$_sd/.." && pwd)"
+else
+    echo "[ERROR] 请在项目根目录执行 sbatch（例如: sbatch infer/infer_0921_slurm.sh）" >&2
+    exit 1
+fi
+cd "$ROOT"
 mkdir -p logs output
 
 PY=""
@@ -35,11 +46,11 @@ for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
          "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash env/setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 
 # ---------- 参数 ----------
-FILE_ID="${FILE_ID:?用法: FILE_ID=01..06 sbatch infer_0921_slurm.sh}"
+FILE_ID="${FILE_ID:?用法: FILE_ID=01..06 sbatch infer/infer_0921_slurm.sh}"
 SHARD_ID="${SHARD_ID:-}"
 SHARD_TOTAL="${SHARD_TOTAL:-}"
 

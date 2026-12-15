@@ -3,7 +3,7 @@
 > 部署时间：2026-12-14 16:33 – 17:28（Asia/Shanghai）
 > 部署位置：`public_cluster_rocky_8` 登录节点 `workstation`（LXC）
 > 部署人：接手的 AI Agent（按原版 `docs/DEPLOY_AND_INFER.md` 要求执行）
-> 2026-12-15 更新：权重已落位到优化版仓库 `PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8`；两个兼容补丁脚本已收入仓库 `scripts/env_patches/`；原版目录已由用户改回 `/home/mayue/PathoAIDB`。
+> 2026-12-15 更新：权重已落位到优化版仓库 `PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8`；两个兼容补丁脚本已收入仓库 `env/patches/`；原版目录已由用户改回 `/home/mayue/PathoAIDB`；目录已整理为 `train/ eval/ infer/ env/`（见 `docs/MIGRATION_FROM_ORIGINAL.md` §6）。
 > 本记录与安装日志均位于 `/home/mayue/run/env_setup/`，不污染两个项目目录。
 
 ---
@@ -54,7 +54,7 @@ source /home/mayue/run/env_setup/activate_qwen.sh
 | 1 | 下载并安装 Miniconda（清华镜像，md5 校验 `42b74159…`） | ✅ conda 24.7.1 / Python 3.12.4 | `logs/step1_miniconda.log` |
 | 2 | `conda create -n qwen python=3.12` | ✅ Python 3.12.16 | `logs/step2_conda_env.log` |
 | 3 | `pip install torch==2.6.0 torchvision==0.21.0`（PyPI 即 cu124 构建） | ✅ 2.6.0+cu124 / 0.21.0+cu124 | `logs/step3_torch.log`, `logs/step3_verify.log` |
-| 4 | `pip install -r requirements.txt` | ✅ 全部成功（ms-swift/fla/deepspeed 等版本与锁定一致） | `logs/step4_requirements.log` |
+| 4 | `pip install -r env/requirements.txt` | ✅ 全部成功（ms-swift/fla/deepspeed 等版本与锁定一致） | `logs/step4_requirements.log` |
 | 5 | 冒烟自检（import + pip check + check_env.py） | ✅ 11/11 PASS；登录节点 fla/deepspeed 因无 GPU 报错属正常 | `logs/step5_smoke.log` |
 | 6 | 下载基座权重 Qwen3.8-27B-FP8（82 文件）→ 中转目录（后落位到优化版） | ✅ 28.77 GiB，约 17 分钟（平均 29.5 MB/s） | `~/run/env_setup/logs/step6_weights.log` |
 | 7 | 权重 CRC32 校验（`verify_model.py`） | ✅ CRC32_ALL_OK（74 通过 + 3 个上游 CRC 过期放行） | `logs/step7_verify.log` |
@@ -85,7 +85,7 @@ source /home/mayue/run/env_setup/activate_qwen.sh
 - 根因：transformers 5.16.1 中 `layer_overrides = FP8Experts._impl_tp_layer_overrides.get(impl)`，
   当 `impl=None`（未启用 expert parallel）时返回 `None`，随后 `.get()` 崩溃；官方已在 **5.17.0 修复**为 `.get(impl, {})`。
 - 约束：ms-swift 4.5.2 要求 `transformers<5.17.0`，不能直接升级 → 采用与上游 5.17 完全一致的补丁。
-- 应用：`/home/mayue/run/env_setup/patches/fix_transformers_fp8_tp_plan.py`（幂等）
+- 应用：`env/patches/fix_transformers_fp8_tp_plan.py`（幂等；`~/run/env_setup/patches/` 为部署时的原副本）
 - 备份：`.../transformers/quantizers/quantizer_finegrained_fp8.py.bak_fp8tp`
 - 验证：打补丁后 1×A800 成功加载权重并完成 2 条推理（见 Step 7b 日志）。
 

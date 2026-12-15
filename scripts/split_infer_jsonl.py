@@ -79,7 +79,7 @@ def main():
 
     print(f"[OK] JSONL 切分完成 -> {base}_shard{{0..{args.shard_total-1}}}of{args.shard_total}.jsonl")
     print(f"[OK] pairs 切分完成 -> {pbase}_shard{{0..{args.shard_total-1}}}of{args.shard_total}_pairs.csv")
-    print(f"[INFO] 推理时: for i in $(seq 0 {args.shard_total-1}); do FILE_ID={os.path.basename(pbase).split('_')[-1]} SHARD_ID=$i SHARD_TOTAL={args.shard_total} sbatch infer_0921_slurm.sh; done")
+    print(f"[INFO] 推理时: for i in $(seq 0 {args.shard_total-1}); do FILE_ID={os.path.basename(pbase).split('_')[-1]} SHARD_ID=$i SHARD_TOTAL={args.shard_total} sbatch infer/infer_0921_slurm.sh; done")
 
 
 if __name__ == "__main__":

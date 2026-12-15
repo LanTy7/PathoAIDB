@@ -102,7 +102,8 @@ check_pkg("causal-conv1d", "causal_conv1d", optional=True)
 print("       (未装则卷积层用 PyTorch 原生实现, 稍慢)")
 
 # 5. 模型目录
-model_dir = os.environ.get("MODEL_DIR", "./Qwen3.8-27B-FP8")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+model_dir = os.environ.get("MODEL_DIR", os.path.join(ROOT, "Qwen3.8-27B-FP8"))
 cfg_path = os.path.join(model_dir, "config.json")
 if os.path.isfile(cfg_path):
     try:
@@ -124,7 +125,7 @@ elif os.path.isdir(model_dir):
     print(f"[WARN] {model_dir} 存在但缺少 config.json")
 else:
     print(f"[WARN] 模型目录不存在: {model_dir}")
-    print("       上传模型后可重跑本脚本验证, 或直接在超算执行 bash download_model.sh")
+    print("       上传模型后可重跑本脚本验证, 或执行 bash env/download_model.sh")
 
 # 汇总
 fails = RESULTS.count(False)

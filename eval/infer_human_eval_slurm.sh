@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# 人工审核集 (100 条, 无标签) 批量推理
+# 人工审核集 (100 条, 无标签) 批量推理（用法: sbatch eval/infer_human_eval_slurm.sh）
 #   - 输入: data/human_eval_100.jsonl (由 scripts/human_eval_to_jsonl.py 生成)
 #   - 输出: output/human_eval_pred.jsonl (每行含 response)
 #   - 无真值标签, 不做准确率计算, 对错由人工判断（审核表用 scripts/make_review_csv.py 生成）
@@ -16,7 +16,18 @@
 #SBATCH --output=logs/qwen38_heval_%j.log
 
 set -euo pipefail
-cd "${SLURM_SUBMIT_DIR:-$PWD}"
+
+# ---- 定位项目根目录（支持在项目根目录或子目录执行 sbatch）----
+_sd="${SLURM_SUBMIT_DIR:-$PWD}"
+if [ -d "$_sd/data" ] && [ -d "$_sd/scripts" ]; then
+    ROOT="$_sd"
+elif [ -d "$_sd/../data" ] && [ -d "$_sd/../scripts" ]; then
+    ROOT="$(cd "$_sd/.." && pwd)"
+else
+    echo "[ERROR] 请在项目根目录执行 sbatch（例如: sbatch eval/infer_human_eval_slurm.sh）" >&2
+    exit 1
+fi
+cd "$ROOT"
 mkdir -p logs output
 
 # ---- 定位 qwen 环境 (不依赖 conda 命令) ----
@@ -26,7 +37,7 @@ for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
          "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash env/setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 echo "[INFO] python: $PY"
 

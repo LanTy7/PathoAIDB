@@ -6,27 +6,28 @@
 #   1. 若 ~/run/qwen_conda 下无 Miniconda，则下载安装（默认清华镜像，md5 校验）
 #   2. 创建 conda 环境 qwen（Python 3.12）
 #   3. 安装 torch 2.6.0 + torchvision 0.21.0（PyPI 版即 cu124 构建；官方 cu124 源较慢）
-#   4. 安装 requirements.txt 锁定版本的全部训练依赖
-#   5. 应用 2 个兼容补丁（deepspeed / transformers FP8，scripts/env_patches/）
+#   4. 安装 env/requirements.txt 锁定版本的全部训练依赖
+#   5. 应用 2 个兼容补丁（deepspeed / transformers FP8，env/patches/）
 #   6. 运行 scripts/check_env.py 自检
 #
 # 用法（在登录节点执行）:
-#   bash setup.sh
-#   SKIP_PATCH=1 bash setup.sh              # 跳过兼容补丁
-#   CONDA_DIR=~/run/qwen_conda bash setup.sh
+#   bash env/setup.sh
+#   SKIP_PATCH=1 bash env/setup.sh          # 跳过兼容补丁
+#   CONDA_DIR=~/run/qwen_conda bash env/setup.sh
 #
 # 说明:
 #   - 集群 /opt/app/anaconda3 只读且为 Python 3.8，不满足要求，故自建 Miniconda；
 #     装到 ~/run/qwen_conda 可直接匹配各 Slurm 脚本里的 python 查找路径。
 #   - 登录节点可联网，计算节点无外网 → 必须在登录节点完成安装。
 #   - flash-attn / causal-conv1d 默认不装（训练脚本用 sdpa，功能完整、略慢）。
-#   - 模型权重下载见 README（scripts/download_model_local.py 或 download_model.sh）。
+#   - 模型权重下载见 README（env/download_model_local.py 或 env/download_model.sh）。
 # ============================================================================
 set -euo pipefail
 
 CONDA_DIR="${CONDA_DIR:-$HOME/run/qwen_conda}"
 ENV_NAME="${CONDA_ENV_NAME:-qwen}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$ENV_DIR/.." && pwd)"
 MINICONDA_FILE="Miniconda3-py312_24.7.1-0-Linux-x86_64.sh"
 MINICONDA_MD5="42b741595863f36e0fc215856758d0a6"
 MINICONDA_URLS=(
@@ -88,10 +89,10 @@ fi
 python -c "import torch, torchvision; print('torch', torch.__version__, '| torchvision', torchvision.__version__, '| cuda_runtime', torch.version.cuda)"
 
 # --------------------------------------------------------------------------
-# 4. 训练依赖（锁定版本，见 requirements.txt）
+# 4. 训练依赖（锁定版本，见 env/requirements.txt）
 # --------------------------------------------------------------------------
-info "安装 requirements.txt ..."
-pip install --progress-bar off -r "$SCRIPT_DIR/requirements.txt"
+info "安装 env/requirements.txt ..."
+pip install --progress-bar off -r "$ENV_DIR/requirements.txt"
 
 # --------------------------------------------------------------------------
 # 5. 兼容补丁（deepspeed 0.19.6 / transformers 5.16.1 + torch 2.6.0）
@@ -99,21 +100,22 @@ pip install --progress-bar off -r "$SCRIPT_DIR/requirements.txt"
 if [ "${SKIP_PATCH:-0}" != "1" ]; then
     SITE_PKGS="$(python -c 'import site; print(site.getsitepackages()[0])')"
     info "应用兼容补丁（site-packages: $SITE_PKGS）..."
-    python "$SCRIPT_DIR/scripts/env_patches/fix_deepspeed_torch26_schema.py" "$SITE_PKGS"
-    python "$SCRIPT_DIR/scripts/env_patches/fix_transformers_fp8_tp_plan.py" "$SITE_PKGS"
+    python "$ENV_DIR/patches/fix_deepspeed_torch26_schema.py" "$SITE_PKGS"
+    python "$ENV_DIR/patches/fix_transformers_fp8_tp_plan.py" "$SITE_PKGS"
 fi
 
 # --------------------------------------------------------------------------
 # 6. 自检
 # --------------------------------------------------------------------------
 info "环境自检 ..."
-python "$SCRIPT_DIR/scripts/check_env.py" || true
+cd "$ROOT"
+python scripts/check_env.py || true
 
 echo
 info "============================================================"
 info "部署完成！"
 info "  激活环境: source $CONDA_DIR/etc/profile.d/conda.sh && conda activate $ENV_NAME"
 info "  下一步  : 1) 确认权重已就位 ./Qwen3.8-27B-FP8（见 README）"
-info "            2) sbatch eval_slurm.sh / infer_gold_base_slurm.sh 验证 GPU 节点"
-info "            3) sbatch train_lora_slurm.sh 开始基线重训"
+info "            2) sbatch eval/eval_slurm.sh 或 eval/infer_gold_base_slurm.sh 验证 GPU 节点"
+info "            3) sbatch train/train_lora_slurm.sh 开始基线重训"
 info "============================================================"

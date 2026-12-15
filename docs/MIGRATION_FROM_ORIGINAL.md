@@ -34,7 +34,7 @@
 **`scripts/`（21 个）**：
 `csv2jsonl.py`、`build_gold_split.py`、`build_mix_train.py`、`build_mix2_train.py`、`build_mix3_train.py`、`finetune_1008_to_jsonl.py`、`clean_1101.py`（原 `_clean_1101.py`，去掉下划线前缀）、`build_test_fixed.py`、`convert_cartesian_infer.py`、`split_infer_jsonl.py`、`parse_infer_result.py`、`calc_acc.py`、`calc_full_metrics.py`、`pick_best_ckpt.sh`、`check_env.py`、`verify_model.py`、`download_model_local.py`、`gen_md5_manifest.py`、`token_stats.py`、`human_eval_to_jsonl.py`、`make_review_csv.py`
 
-**`scripts/env_patches/`（2 个，新集群部署兼容补丁）**：
+**`scripts/env_patches/`（2 个，新集群部署兼容补丁；现已移至 `env/patches/`）**：
 `fix_deepspeed_torch26_schema.py`、`fix_transformers_fp8_tp_plan.py`（详见 `docs/ENV_DEPLOY_NOTES.md`）
 
 ### 1.4 文档
@@ -90,7 +90,40 @@
 | GPU 可见性 | 训练脚本 `CUDA_VISIBLE_DEVICES` 改为 `${CUDA_VISIBLE_DEVICES:-0,1}`（保留 Slurm 分配，避免覆盖多作业节点上的分配）|
 | 作业时限 | 按任务设置：基线 24h、mix 12h、评估 4h、人工审核 2h、生产推理 72h（新集群上限 7 天）|
 | Windows 路径 | `build_mix_train.py`、`build_mix2_train.py`、`build_mix3_train.py`、`build_test_fixed.py`、`build_gold_split.py`、`clean_1101.py`、`gen_md5_manifest.py` 全部改为仓库相对路径 `data/`；`build_gold_split.py` 默认读取 `/home/mayue/PathoAIDB_silver-standard_data`，补充源缺失时跳过并告警；`build_test_fixed.py` 缺修正源时明确报错；`gen_md5_manifest.py` 改为生成核心数据清单 `data/data_md5.txt` |
-| 环境补丁 | 新增 `scripts/env_patches/`（deepspeed、transformers FP8 两个补丁脚本，自动定位 site-packages）；`setup.sh` 重写为新集群一键部署（Miniconda→环境→torch→依赖→补丁→自检）|
+| 环境补丁 | 新增 `env/patches/`（deepspeed、transformers FP8 两个补丁脚本，自动定位 site-packages）；`env/setup.sh` 重写为新集群一键部署（Miniconda→环境→torch→依赖→补丁→自检）|
 | 文档 | 新写 `README.md`；`docs/DEPLOY_AND_INFER.md` 重写为新集群版；`docs/ENV_DEPLOY_NOTES.md` 更新权重落位信息 |
 | 行尾符 | `.gitattributes` 统一 LF；`data/test_fixed_changes.csv` 与 reports 下 3 个日志由 CRLF 规范为 LF（内容一致）；其余 data 文件保持原版字节，`gold_md5.txt` 仍校验通过 |
 | 其他 | `Agents.md` 保留为历史项目理解报告并在文首补充 2026-12-15 状态更新 |
+
+---
+
+## 6. 目录结构整理（2026-12-15 第二次整理）
+
+为保持根目录整洁，把散落在根目录的脚本按用途归入 `env/`、`train/`、`eval/`、`infer/` 四个文件夹（`git mv` 保留历史），根目录只保留 `Agents.md`、`README.md`、`.gitignore`、`.gitattributes` 以及资产/运行目录（`data/`、`Qwen3.8-27B-FP8/`、`output/`、`logs/`、`docs/`、`reports/`、`scripts/`）。
+
+| 新路径 | 内容 | 来源（原根目录/路径） |
+|---|---|---|
+| `env/setup.sh` | 环境一键部署 | `setup.sh` |
+| `env/requirements.txt` | 锁定依赖 | `requirements.txt` |
+| `env/environment.yml` | conda 定义 | `environment.yml` |
+| `env/download_model.sh` | ModelScope 下载 | `download_model.sh` |
+| `env/download_model_local.py` | 直连下载 | `scripts/download_model_local.py` |
+| `env/patches/` | 2 个兼容补丁 | `scripts/env_patches/` |
+| `train/train_lora.sh` | 训练入口 | `train_lora.sh` |
+| `train/train_lora_slurm.sh` | 基线训练 | `train_lora_slurm.sh` |
+| `train/train_lora_mix_slurm.sh` | mix 续训 | `train_lora_mix_slurm.sh` |
+| `train/train_lora_mix2_slurm.sh` | mix2 分支 | `train_lora_mix2_slurm.sh` |
+| `train/train_lora_mix3_slurm.sh` | mix3 分支 | `train_lora_mix3_slurm.sh` |
+| `eval/eval_slurm.sh` | LoRA 评估 | `eval_slurm.sh` |
+| `eval/infer_gold_base_slurm.sh` | 基座对照评估 | `infer_gold_base_slurm.sh` |
+| `eval/infer_human_eval_slurm.sh` | 人工审核集推理 | `infer_human_eval_slurm.sh` |
+| `infer/infer_0921_slurm.sh` | 生产批量推理 | `infer_0921_slurm.sh` |
+| `infer/infer_test.sh` | 交互推理测试 | `infer_test.sh` |
+| `infer/merge_lora.sh` | LoRA 合并 | `merge_lora.sh` |
+
+**路径适配**：
+- 8 个 Slurm 脚本新增「项目根目录定位」逻辑：自动识别 `SLURM_SUBMIT_DIR` 为项目根或其子目录，`cd "$ROOT"` 后使用 `./data`、`./Qwen3.8-27B-FP8`、`./scripts`、`./output`、`./logs` 等相对路径 → 在根目录或子目录 `sbatch` 均可；
+- `train/train_lora.sh`、`infer/infer_test.sh`、`infer/merge_lora.sh`、`env/download_model.sh`、`env/setup.sh` 改为按 `BASH_SOURCE` 定位项目根目录（任意 cwd 可运行）；
+- `scripts/check_env.py` 的模型目录默认值改为按脚本位置解析（`<repo>/Qwen3.8-27B-FP8`）；
+- `env/download_model_local.py` 的 `DEST` 仍解析为项目根目录下的 `Qwen3.8-27B-FP8/`（脚本位于 `env/`，父目录即根）；
+- 文档（`README.md`、`docs/DEPLOY_AND_INFER.md`、`docs/ENV_DEPLOY_NOTES.md`）中的命令与目录树同步更新。

@@ -14,6 +14,7 @@
 > - 训练计划：不再使用旧 checkpoint-1200/737，**从零重训**（基线 → mix → mix2/mix3）
 > - 原始 silver-standard 标注表：`/home/mayue/PathoAIDB_silver-standard_data/`
 > - 最新部署/训练/评估说明：`PathoAIDB_Optimized_Version/README.md` 与 `docs/DEPLOY_AND_INFER.md`；本文档下方内容为 12-14 的调研报告（历史分析，集群/路径以新文档为准）。
+> - 目录整理：根目录脚本已按用途归入 `env/`、`train/`、`eval/`、`infer/`（`scripts/` 仍为数据/工具脚本），文档命令路径已同步更新；详见 `docs/MIGRATION_FROM_ORIGINAL.md` §6。
 > - 新集群信息出处：`/home/mayue/cluster_info/cluster_linux_platform_info.md` + 本报告第 6 节的实测补充。
 
 ---

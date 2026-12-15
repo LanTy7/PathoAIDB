@@ -42,10 +42,10 @@ ldd --version | head -1                          # glibc 2.28 >= 2.17
 
 ```bash
 cd ~/PathoAIDB_Optimized_Version
-bash setup.sh
+bash env/setup.sh
 ```
 
-`setup.sh` 会：装 Miniconda 到 `~/run/qwen_conda` → 建 `qwen` 环境（Python 3.12）→ 装 torch 2.6.0+cu124（PyPI 版即 cu124）→ 装 `requirements.txt` → 应用 `scripts/env_patches/` 两个兼容补丁 → 运行 `scripts/check_env.py`。
+`env/setup.sh` 会：装 Miniconda 到 `~/run/qwen_conda` → 建 `qwen` 环境（Python 3.12）→ 装 torch 2.6.0+cu124（PyPI 版即 cu124）→ 装 `env/requirements.txt` → 应用 `env/patches/` 两个兼容补丁 → 运行 `scripts/check_env.py`。
 
 ### 2.2 手动步骤（等价）
 
@@ -58,11 +58,11 @@ source ~/run/qwen_conda/etc/profile.d/conda.sh && conda create -n qwen python=3.
 # 2) PyTorch（不要走 download.pytorch.org：实测 ~1MB/s；PyPI 的 2.6.0 就是 cu124 构建）
 pip install torch==2.6.0 torchvision==0.21.0
 # 3) 其余依赖
-pip install -r requirements.txt
+pip install -r env/requirements.txt
 # 4) 兼容补丁（幂等）
 SITE=$(python -c 'import site; print(site.getsitepackages()[0])')
-python scripts/env_patches/fix_deepspeed_torch26_schema.py "$SITE"
-python scripts/env_patches/fix_transformers_fp8_tp_plan.py "$SITE"
+python env/patches/fix_deepspeed_torch26_schema.py "$SITE"
+python env/patches/fix_transformers_fp8_tp_plan.py "$SITE"
 # 5) 自检
 python scripts/check_env.py
 ```
@@ -99,8 +99,8 @@ python scripts/verify_model.py      # 期望 CRC32_ALL_OK
 若需重新下载（登录节点，建议直连不走代理）：
 
 ```bash
-env -u http_proxy -u https_proxy -u all_proxy python scripts/download_model_local.py   # 直连 resolve URL、断点续传；约 17-20 分钟
-# 或: env -u http_proxy -u https_proxy -u all_proxy bash download_model.sh
+env -u http_proxy -u https_proxy -u all_proxy python env/download_model_local.py   # 直连 resolve URL、断点续传；约 17-20 分钟
+# 或: env -u http_proxy -u https_proxy -u all_proxy bash env/download_model.sh
 ```
 
 ---
@@ -109,13 +109,20 @@ env -u http_proxy -u https_proxy -u all_proxy python scripts/download_model_loca
 
 ```
 PathoAIDB_Optimized_Version/
-├── Qwen3.8-27B-FP8/              # 基座权重 (.gitignore)
+├── Agents.md / README.md / .gitignore / .gitattributes
+├── env/                          # 环境部署与模型准备
+│   ├── setup.sh / requirements.txt / environment.yml
+│   ├── download_model.sh / download_model_local.py
+│   └── patches/                  # deepspeed / transformers FP8 兼容补丁
+├── train/                        # train_lora.sh + 4 个训练 Slurm 脚本
+├── eval/                         # eval_slurm.sh + infer_gold_base_slurm.sh + infer_human_eval_slurm.sh
+├── infer/                        # infer_0921_slurm.sh + infer_test.sh + merge_lora.sh
+├── scripts/                      # 数据处理/指标/解析/校验脚本
+├── docs/ reports/                # 文档与历史报告
 ├── data/                         # 数据 (.gitignore；23 文件约 277MB)
-├── scripts/                      # 数据处理/指标/解析/校验/env_patches
-├── docs/ reports/ Agents.md      # 文档与历史报告
+├── Qwen3.8-27B-FP8/              # 基座权重 (.gitignore)
 ├── output/                       # 训练产物 output/<任务>/v0-<时间戳>/checkpoint-* (.gitignore)
-├── logs/                         # Slurm 日志 (.gitignore)
-└── train_lora*_slurm.sh / eval_slurm.sh / infer_*_slurm.sh / setup.sh ...
+└── logs/                         # Slurm 日志 (.gitignore)
 ```
 
 ---
@@ -129,14 +136,14 @@ PathoAIDB_Optimized_Version/
 
 | 步骤 | 脚本 | 数据 | 重训起点 | 输出目录 | 预计（2×A800）|
 |---|---|---|---|---|---|
-| ① 基线 | `train_lora_slurm.sh` | `data/train.jsonl`(20,718)，2 epoch | 基座（无 adapters）| `output/Qwen3.8-27B-lora` | ~6–7h（1,288 步）|
-| ② mix | `train_lora_mix_slurm.sh` | `data/finetune_mix_train.jsonl`(23,712)，1 epoch | 自动选①最优 ckpt | `output/Qwen3.8-27B-lora-mix` | ~4h（737 步）|
-| ③-A mix2 | `train_lora_mix2_slurm.sh` | `data/finetune_mix2_train.jsonl`(22,716)，1 epoch | 自动选②最优 ckpt | `output/Qwen3.8-27B-lora-mix2` | ~4h |
-| ③-B mix3 | `train_lora_mix3_slurm.sh` | `data/finetune_mix3_train.jsonl`(22,516)，1 epoch | 自动选②最优 ckpt | `output/Qwen3.8-27B-lora-mix3` | ~4h |
+| ① 基线 | `train/train_lora_slurm.sh` | `data/train.jsonl`(20,718)，2 epoch | 基座（无 adapters）| `output/Qwen3.8-27B-lora` | ~6–7h（1,288 步）|
+| ② mix | `train/train_lora_mix_slurm.sh` | `data/finetune_mix_train.jsonl`(23,712)，1 epoch | 自动选①最优 ckpt | `output/Qwen3.8-27B-lora-mix` | ~4h（737 步）|
+| ③-A mix2 | `train/train_lora_mix2_slurm.sh` | `data/finetune_mix2_train.jsonl`(22,716)，1 epoch | 自动选②最优 ckpt | `output/Qwen3.8-27B-lora-mix2` | ~4h |
+| ③-B mix3 | `train/train_lora_mix3_slurm.sh` | `data/finetune_mix3_train.jsonl`(22,516)，1 epoch | 自动选②最优 ckpt | `output/Qwen3.8-27B-lora-mix3` | ~4h |
 
 - 「自动选最优 ckpt」由 `scripts/pick_best_ckpt.sh` 完成（按 `trainer_state.json` 中 `eval_loss` 最低且磁盘存在的 checkpoint）；也可用 `ADAPTERS=...` / `START_ROOT=...` 覆盖。
 - mix2 与 mix3 是同一代的两个分支（都从 mix 出发）：mix2 = 1101 数据×6；mix3 = 益生菌×1、其余×6（修复益生菌过拟合）。
-- 基线训练入口 `train_lora.sh` 默认 `VAL_DATA=./data/dev.jsonl`、`OUTPUT_DIR=./output/Qwen3.8-27B-lora`；所有超参可用环境变量覆盖。
+- 基线训练入口 `train/train_lora.sh` 默认 `VAL_DATA=./data/dev.jsonl`、`OUTPUT_DIR=./output/Qwen3.8-27B-lora`；所有超参可用环境变量覆盖。
 
 ### 5.2 关键超参（沿用已验证配方）
 
@@ -148,7 +155,7 @@ PathoAIDB_Optimized_Version/
 ### 5.3 提交与监控
 
 ```bash
-sbatch train_lora_slurm.sh
+sbatch train/train_lora_slurm.sh
 squeue -u $USER
 tail -f logs/qwen38_sft_*.log               # 关注 eval_loss / best checkpoint
 # 断点续训（可选）：在 swift sft 命令后加 --resume_from_checkpoint <ckpt 路径>
@@ -169,24 +176,24 @@ tail -f logs/qwen38_sft_*.log               # 关注 eval_loss / best checkpoint
 
 ```bash
 # 默认：gold_test + 自动选 output/Qwen3.8-27B-lora-mix 最优 ckpt
-sbatch eval_slurm.sh
+sbatch eval/eval_slurm.sh
 
 # 指定 checkpoint / 测试集 / 输出
 ADAPTER_DIR=./output/Qwen3.8-27B-lora-mix/v0-.../checkpoint-XXX \
-  TEST_DATA=./data/test.jsonl RESULT=./output/test_pred.jsonl sbatch eval_slurm.sh
+  TEST_DATA=./data/test.jsonl RESULT=./output/test_pred.jsonl sbatch eval/eval_slurm.sh
 
 # 评估基线（从 output/Qwen3.8-27B-lora 自动选最优 ckpt）
-OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh
+OUTROOT=./output/Qwen3.8-27B-lora sbatch eval/eval_slurm.sh
 
 # 未训练基座（无 adapter）对照
-sbatch infer_gold_base_slurm.sh
+sbatch eval/infer_gold_base_slurm.sh
 ```
 
-- `eval_slurm.sh` 内部：`swift infer`（temperature 0、max_new_tokens 64、thinking off）→ `scripts/calc_acc.py`（准确率/类召回/混淆/`*_detail.jsonl`）。
+- `eval/eval_slurm.sh` 内部：`swift infer`（temperature 0、max_new_tokens 64、thinking off）→ `scripts/calc_acc.py`（准确率/类召回/混淆/`*_detail.jsonl`）。
 - 完整指标：`python scripts/calc_full_metrics.py base:output/..._detail.jsonl mix:output/..._detail.jsonl`。
 - 数据集口径：`gold_test.jsonl`（3,680，PMID 70/10/20 切分防泄漏，**主指标**）、`test.jsonl`（2,569，同源偏高）、`test_fixed.jsonl`（460 处人工修正）。
 - 旧集群参考基线（重训后须重新建立）：基线 90.76% / mix 91.58%（macro-F1 83.18）在 gold_test 上；基线旧 test 93.11%。
-- **重训验收**：① `eval_slurm.sh` 在 gold_test 上给出基线/ mix 的准确率与 macro-F1；② 若迁移环境无误，基线应与 90.76% 同量级（随机波动 ±1pp 内）。
+- **重训验收**：① `eval/eval_slurm.sh` 在 gold_test 上给出基线/ mix 的准确率与 macro-F1；② 若迁移环境无误，基线应与 90.76% 同量级（随机波动 ±1pp 内）。
 
 ---
 
@@ -197,13 +204,13 @@ sbatch infer_gold_base_slurm.sh
 python scripts/convert_cartesian_infer.py --csv <05_result.csv> --out data/infer_0921 \
   --shard-id 0 --shard-total 10
 # 2) 分片批量分类（单卡；单卡约 2000 token/s、500 token/对；01-05 号文件建议 8-16 片）
-FILE_ID=02 SHARD_ID=0 SHARD_TOTAL=10 sbatch infer_0921_slurm.sh
+FILE_ID=02 SHARD_ID=0 SHARD_TOTAL=10 sbatch infer/infer_0921_slurm.sh
 # 3) 结果回写（必须用同源 _pairs.csv 的原始 index 对齐）
 python scripts/parse_infer_result.py --pred output/infer_0921_02_shard0of10_pred.jsonl \
   --pairs data/infer_0921_02_shard0of10_pairs.csv --out output/infer_0921_02_shard0of10_result.csv
 
 # 人工审核集（100 条）
-sbatch infer_human_eval_slurm.sh        # → output/human_eval_pred.jsonl
+sbatch eval/infer_human_eval_slurm.sh        # → output/human_eval_pred.jsonl
 python scripts/make_review_csv.py        # → output/人工审核_模型预测_100条.csv
 ```
 
@@ -225,8 +232,8 @@ srun --partition=a800-8 --gres=gpu:a800:1 --cpus-per-task=4 --time=00:10:00 \
              --val_dataset <2条jsonl> --stream false --enable_thinking false \
              --max_new_tokens 64 --temperature 0 --result_path output/smoke_pred.jsonl'
 wc -l data/gold_test.jsonl data/test.jsonl        # 5. 数据 3680 / 2569
-sbatch train_lora_slurm.sh                        # 6. 基线训练
-OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh   # 7. 基线评估
+sbatch train/train_lora_slurm.sh                        # 6. 基线训练
+OUTROOT=./output/Qwen3.8-27B-lora sbatch eval/eval_slurm.sh   # 7. 基线评估
 ```
 
 ---
@@ -236,8 +243,8 @@ OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh   # 7. 基线评估
 | 现象 | 处理 |
 |---|---|
 | 登录节点 `import fla/deepspeed` 报 `0 active drivers` | 正常（无 GPU），到计算节点验证 |
-| `import deepspeed` 报 `Parameter partition_sizes has unsupported type list[int]` | 未打 deepspeed 补丁 → 运行 `python scripts/env_patches/fix_deepspeed_torch26_schema.py` |
-| 加载权重报 `AttributeError: 'NoneType' object has no attribute 'get'` | 未打 transformers 补丁 → 运行 `python scripts/env_patches/fix_transformers_fp8_tp_plan.py` |
+| `import deepspeed` 报 `Parameter partition_sizes has unsupported type list[int]` | 未打 deepspeed 补丁 → 运行 `python env/patches/fix_deepspeed_torch26_schema.py` |
+| 加载权重报 `AttributeError: 'NoneType' object has no attribute 'get'` | 未打 transformers 补丁 → 运行 `python env/patches/fix_transformers_fp8_tp_plan.py` |
 | 训练 OOM 在 `chunk_gated_delta_rule_bwd` | 降 `MAX_LENGTH`（1024→768→512）；不要加卡 |
 | `swift: command not found` | `source ~/run/qwen_conda/etc/profile.d/conda.sh && conda activate qwen` |
 | `swift --version` 报 KeyError | ms-swift 4.5.2 CLI 自身 bug；用 `swift sft --help` 验证入口即可 |
@@ -259,14 +266,14 @@ OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh   # 7. 基线评估
 | `gpu_h200`（141GB）/ `gpu_h100`（80GB） | 无 H200/H100；统一 A800 80GB，mix3 用 `max_length=1024`（OOM 则 512）|
 | `hp_a800` 单卡评估 | `a800-8` 单卡（可与训练并行） |
 | A100 152 卡分区 | 本集群 `a100-8` 为 **A100 40GB**，不能训 27B；仅训练用 A800 |
-| 环境 `~/run/qwen_conda/envs/qwen` | 同路径复用（`setup.sh` 会装到该位置）|
+| 环境 `~/run/qwen_conda/envs/qwen` | 同路径复用（`env/setup.sh` 会装到该位置）|
 | 作业时限 72h | 最长 7 天（脚本 time 已按任务设置 2–72h）|
 | 旧 checkpoint-1200 / 737 | 不用；从零重训（脚本自动选新最优 ckpt）|
 | 旧 Windows 数据路径 `d:/Object/BigModel/data` | 仓库内 `./data`（相对脚本目录），原始 silver 数据在 `/home/mayue/PathoAIDB_silver-standard_data` |
-| 旧 `eval_1008_slurm.sh` | 改名 `eval_slurm.sh`（默认 gold_test + 自动选 ckpt）|
+| 旧 `eval_1008_slurm.sh` | 改名 `eval/eval_slurm.sh`（默认 gold_test + 自动选 ckpt）|
 
 ---
 
 ## 11. 一句话流程
 
-`bash setup.sh`（环境 + 补丁）→ `python scripts/verify_model.py`（权重）→ `sbatch train_lora_slurm.sh`（基线）→ `sbatch train_lora_mix_slurm.sh`（mix）→ `sbatch eval_slurm.sh`（gold_test 评估）→ 视效果决定 mix2/mix3 或新数据实验。
+`bash env/setup.sh`（环境 + 补丁）→ `python scripts/verify_model.py`（权重）→ `sbatch train/train_lora_slurm.sh`（基线）→ `sbatch train/train_lora_mix_slurm.sh`（mix）→ `sbatch eval/eval_slurm.sh`（gold_test 评估）→ 视效果决定 mix2/mix3 或新数据实验。

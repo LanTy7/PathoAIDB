@@ -1,48 +1,58 @@
 #!/bin/bash
 # ============================================================================
-# Slurm 作业 - 混合训练（原训练集全量 + 1008 批 998 条 ×3）
+# Slurm 作业 - 第三批混合训练（益生菌不重复 ×1，其余类 ×6）
 #
-# 重训流程: ① train_lora_slurm.sh 训出基线 → ② 本脚本从基线继续训 mix
-# 输入: data/finetune_mix_train.jsonl (23,712 条)
-# 起点: 自动选 output/Qwen3.8-27B-lora 中 eval_loss 最低的 checkpoint
-#       （也可显式 ADAPTERS=... 覆盖）
+# 用法: sbatch train/train_lora_mix3_slurm.sh
+# 输入: data/finetune_mix3_train.jsonl (22,516 条)
+# 起点: 自动选 output/Qwen3.8-27B-lora-mix 中 eval_loss 最低的 checkpoint
+#       （也可 ADAPTERS=... / START_ROOT=... 覆盖）
 # 验证: data/dev.jsonl（监控遗忘）
-# 输出: output/Qwen3.8-27B-lora-mix/
-#
-# 关键设定（沿用已验证配方）:
-#   - 原 20,718 条全量保留，无明确定论 62.1% 兜底防灾难性遗忘
-#   - LR 5e-5，1 epoch，纯 DDP 2×A800 80GB，max_length 1024
+# 输出: output/Qwen3.8-27B-lora-mix3/
+# 说明: 修复 mix2 的益生菌过拟合（40 条×6 重复导致该类 F1 下降）。
+#       与原脚本不同：max_length=1024 在 80GB 卡处于临界，若 OOM 请改 512 重跑。
+#       （旧集群 H200 专用版已弃用，新集群统一用 a800-2 / a800-8）
 # ============================================================================
-#SBATCH --job-name=qwen38_mix
+#SBATCH --job-name=qwen38_mix3
 #SBATCH --partition=a800-2
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:a800:2
 #SBATCH --time=12:00:00
-#SBATCH --output=logs/mix_%j.log
+#SBATCH --output=logs/mix3_%j.log
 
 set -euo pipefail
-cd "${SLURM_SUBMIT_DIR:-$PWD}"
+
+# ---- 定位项目根目录（支持在项目根目录或子目录执行 sbatch）----
+_sd="${SLURM_SUBMIT_DIR:-$PWD}"
+if [ -d "$_sd/data" ] && [ -d "$_sd/scripts" ]; then
+    ROOT="$_sd"
+elif [ -d "$_sd/../data" ] && [ -d "$_sd/../scripts" ]; then
+    ROOT="$(cd "$_sd/.." && pwd)"
+else
+    echo "[ERROR] 请在项目根目录执行 sbatch（例如: sbatch train/train_lora_mix3_slurm.sh）" >&2
+    exit 1
+fi
+cd "$ROOT"
 mkdir -p logs output
 
-# ---------- 定位/激活 qwen 环境 ----------
+# ---------- 定位 qwen 环境 ----------
 PY=""
 for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
          "$HOME/miniconda3/envs/qwen/bin/python" \
          "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash env/setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 
 # ---------- 路径 ----------
 MODEL_DIR="./Qwen3.8-27B-FP8"
-START_ROOT="${START_ROOT:-./output/Qwen3.8-27B-lora}"
+START_ROOT="${START_ROOT:-./output/Qwen3.8-27B-lora-mix}"
 ADAPTERS="${ADAPTERS:-$(bash scripts/pick_best_ckpt.sh "$START_ROOT")}"
-TRAIN_DATA="./data/finetune_mix_train.jsonl"
+TRAIN_DATA="./data/finetune_mix3_train.jsonl"
 VAL_DATA="./data/dev.jsonl"
-OUTPUT_DIR="./output/Qwen3.8-27B-lora-mix"
+OUTPUT_DIR="./output/Qwen3.8-27B-lora-mix3"
 
 [ -d "$MODEL_DIR" ]  || { echo "[ERROR] 模型目录不存在: $MODEL_DIR"; exit 1; }
 [ -d "$ADAPTERS" ]   || { echo "[ERROR] 起点 checkpoint 不存在: $ADAPTERS"; exit 1; }
@@ -60,9 +70,9 @@ export PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'
 export IMAGE_MAX_TOKEN_NUM=1024
 export VIDEO_MAX_TOKEN_NUM=128
 export NPROC_PER_NODE=2
-export MASTER_PORT=29518
+export MASTER_PORT=29520
 
-# ---------- 混合训练（从基线最优 checkpoint 继续，1 epoch） ----------
+# ---------- 混合训练（从 mix 最优 checkpoint 继续，1 epoch） ----------
 CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1}" \
 NPROC_PER_NODE=2 \
 swift sft \
@@ -102,4 +112,4 @@ swift sft \
 
 echo
 echo "[INFO] 训练完成。输出目录: $OUTPUT_DIR"
-echo "[INFO] 评估: OUTROOT=$OUTPUT_DIR sbatch eval_slurm.sh"
+echo "[INFO] 评估: OUTROOT=$OUTPUT_DIR sbatch eval/eval_slurm.sh"

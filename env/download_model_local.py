@@ -4,6 +4,10 @@
 
 Bypasses the modelscope SDK (its cache dir is blocked in sandbox).
 Supports resume: re-running skips files already complete (size match).
+
+用法（登录节点，建议直连不走代理）:
+    env -u http_proxy -u https_proxy -u all_proxy python env/download_model_local.py
+目标目录固定为项目根目录下的 Qwen3.8-27B-FP8/。
 """
 import json
 import os

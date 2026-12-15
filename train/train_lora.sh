@@ -2,11 +2,11 @@
 # ============================================================================
 # Qwen3.8-27B-FP8 LoRA 微调启动脚本 (ms-swift / transformers 后端)
 #
-# 用法 (先 conda activate qwen):
-#   bash train_lora.sh
+# 用法 (先 conda activate qwen；在项目根目录或任意目录均可):
+#   bash train/train_lora.sh
 #
 # 所有参数均可用环境变量覆盖, 例如:
-#   NPROC_PER_NODE=4 DEEPSPEED=zero3 MAX_LENGTH=4096 bash train_lora.sh
+#   NPROC_PER_NODE=4 DEEPSPEED=zero3 MAX_LENGTH=4096 bash train/train_lora.sh
 #
 # 显存参考 (LoRA, bfloat16):
 #   FP8 权重训练时反量化为 BF16 计算, 27B 权重约 54.8 GB:
@@ -15,6 +15,11 @@
 #   注意: *_offload 变体会触发 DeepSpeedCPUAdam JIT 编译, 需计算节点有 nvcc (本集群没有)
 # ============================================================================
 set -euo pipefail
+
+# ---- 定位项目根目录（以脚本位置为准，任意 cwd 均可运行）----
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT"
 
 # ---------------- 可调参数 (环境变量可覆盖) ----------------
 MODEL_DIR="${MODEL_DIR:-./Qwen3.8-27B-FP8}"        # 模型目录
@@ -104,5 +109,5 @@ swift sft \
 echo
 echo "[INFO] 训练完成。输出目录: $OUTPUT_DIR"
 echo "[INFO] 断点续训: 在上方 swift sft 追加 --resume_from_checkpoint <checkpoint路径>"
-echo "[INFO] 合并 LoRA: bash merge_lora.sh"
+echo "[INFO] 合并 LoRA: bash infer/merge_lora.sh"
 echo "[INFO] 查看曲线: tensorboard --logdir $OUTPUT_DIR"

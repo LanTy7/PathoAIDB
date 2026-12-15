@@ -19,7 +19,8 @@ from collections import Counter, defaultdict
 csv.field_size_limit(10 ** 9)
 sys.stdout.reconfigure(encoding="utf-8")
 
-DATA = r"d:\Object\BigModel\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
 
 LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
           "机制研究", "否定", "益生菌", "无法判定", "干预验证"]
@@ -73,7 +74,11 @@ def expand(rows):
 
 
 test = read(os.path.join(DATA, "ten_class_test.csv"))
-sup = expand(read(os.path.join(DATA, "02_split_4000.csv")))
+SUP_CSV = os.environ.get("TEST_FIXED_SUP_CSV", os.path.join(DATA, "02_split_4000.csv"))
+if not os.path.isfile(SUP_CSV):
+    sys.exit(f"[ERROR] 缺少人工修正源 CSV: {SUP_CSV}\n"
+             f"        该文件来自 02 批人工标注；请放到 data/ 或设置 TEST_FIXED_SUP_CSV 指向它")
+sup = expand(read(SUP_CSV))
 print(f"ten_class_test: {len(test)} 条")
 print(f"02 展开: {len(sup)} 对")
 

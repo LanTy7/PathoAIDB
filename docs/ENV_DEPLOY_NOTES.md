@@ -2,7 +2,8 @@
 
 > 部署时间：2026-12-14 16:33 – 17:28（Asia/Shanghai）
 > 部署位置：`public_cluster_rocky_8` 登录节点 `workstation`（LXC）
-> 部署人：接手的 AI Agent（按 `PathoAIDB_Original_Version/docs/DEPLOY_AND_INFER.md` 要求执行）
+> 部署人：接手的 AI Agent（按原版 `docs/DEPLOY_AND_INFER.md` 要求执行）
+> 2026-12-15 更新：权重已落位到优化版仓库 `PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8`；两个兼容补丁脚本已收入仓库 `scripts/env_patches/`；原版目录已由用户改回 `/home/mayue/PathoAIDB`。
 > 本记录与安装日志均位于 `/home/mayue/run/env_setup/`，不污染两个项目目录。
 
 ---
@@ -19,9 +20,9 @@
 | 依赖完整性 | `pip check` → No broken requirements found |
 | 项目自检 | `python scripts/check_env.py` → **11/11 核心项 PASS**（模型目录缺失为预期 WARN） |
 | GPU 节点验证 | `srun` 到 gpu6（2×A800 80GB）：cuda_available=True、sm_80、bf16 OK、全部 import OK（FAIL_COUNT 0） |
-| **基座权重** | ✅ 已下载 **82 文件 / 28.77 GiB**（`~/run/models/Qwen3.8-27B-FP8`），CRC32_ALL_OK（74 校验通过 + 3 个上游 CRC 过期文件按脚本放行） |
+| **基座权重** | ✅ 已下载 **82 文件 / 28.77 GiB**，CRC32_ALL_OK（74 校验通过 + 3 个上游 CRC 过期文件按脚本放行）；2026-12-15 已落位至 `PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8` |
 | **端到端冒烟** | ✅ 1×A800 实际加载 FP8 权重并推理 2 条样本成功，输出为标准 10 类标签（栈：transformers + compressed-tensors FP8） |
-| 磁盘占用 | conda 环境 **7.8G**；权重 **29G**（`~/run/models`）；pip 缓存 **3.3G**（可 `pip cache purge` 释放） |
+| 磁盘占用 | conda 环境 **7.8G**（`~/run/qwen_conda`）；权重 **29G**（优化版仓库内）；pip 缓存 **3.3G**（可 `pip cache purge` 释放） |
 
 **路径兼容性**：环境路径 `$HOME/run/qwen_conda/envs/qwen/bin/python` 与旧集群 Slurm 脚本里硬编码的查找路径完全一致，**19 个脚本的 Python 定位逻辑无需修改**。
 
@@ -55,7 +56,7 @@ source /home/mayue/run/env_setup/activate_qwen.sh
 | 3 | `pip install torch==2.6.0 torchvision==0.21.0`（PyPI 即 cu124 构建） | ✅ 2.6.0+cu124 / 0.21.0+cu124 | `logs/step3_torch.log`, `logs/step3_verify.log` |
 | 4 | `pip install -r requirements.txt` | ✅ 全部成功（ms-swift/fla/deepspeed 等版本与锁定一致） | `logs/step4_requirements.log` |
 | 5 | 冒烟自检（import + pip check + check_env.py） | ✅ 11/11 PASS；登录节点 fla/deepspeed 因无 GPU 报错属正常 | `logs/step5_smoke.log` |
-| 6 | 下载基座权重 Qwen3.8-27B-FP8（82 文件）→ `~/run/models/` | ✅ 28.77 GiB，约 17 分钟（平均 29.5 MB/s） | `logs/step6_weights.log` |
+| 6 | 下载基座权重 Qwen3.8-27B-FP8（82 文件）→ 中转目录（后落位到优化版） | ✅ 28.77 GiB，约 17 分钟（平均 29.5 MB/s） | `~/run/env_setup/logs/step6_weights.log` |
 | 7 | 权重 CRC32 校验（`verify_model.py`） | ✅ CRC32_ALL_OK（74 通过 + 3 个上游 CRC 过期放行） | `logs/step7_verify.log` |
 | 7b | 端到端冒烟：1×A800 加载 FP8 权重 + 2 条推理 | ✅ 成功（首次含 Triton JIT 编译约 67s/2 条，属正常） | `logs/step7b_smoke_infer_after_patch.log` |
 | 8 | GPU 节点验证（`srun --partition=a800-2 --gres=gpu:a800:1`） | ✅ gpu6 / A800 80GB / sm_80 / bf16 matmul OK / 全部 import OK | `logs/step8_gpu_verify_after_patch.log` |
@@ -107,7 +108,7 @@ source /home/mayue/run/env_setup/activate_qwen.sh
 
 ## 6. 后续待办（按原计划）
 
-1. **权重就位（已完成）**：`Qwen3.8-27B-FP8` 已在 `/home/mayue/run/models/Qwen3.8-27B-FP8`（82 文件 / 28.77 GiB，CRC 通过，冒烟推理通过）。**尚未放入项目目录**——后续用 `mv` 或软链接秒级落位（同一文件系统，纯重命名）。
-2. **项目迁移**：按需把 `PathoAIDB_Original_Version` 中的数据/脚本复制到 `PathoAIDB_Optimized_Version`（保持相对目录结构）。
+1. **权重就位（已完成）**：`Qwen3.8-27B-FP8` 已落位到 `/home/mayue/PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8`（82 文件 / 28.77 GiB，CRC 通过；2026-12-15 在优化版仓库内用相对路径做了 GPU 冒烟推理，通过）。
+2. **项目迁移（已完成）**：已精选搬运到 `PathoAIDB_Optimized_Version` 并初始化 Git，详见 `docs/MIGRATION_FROM_ORIGINAL.md`。
 3. **脚本新集群适配**：24 个脚本的分区名（`hp_a800` 22 处、`gpu_h200`/`gpu_h100` 各 1 处）→ `a800-2` / `a800-8`；统一输出目录；修 Windows 路径。
 4. **基线复现/训练**：待 checkpoint 与权重就绪后，`eval gold_test` 验收 90.76%（基线），再进入 mix3/新数据训练。

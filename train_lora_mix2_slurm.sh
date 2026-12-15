@@ -1,39 +1,41 @@
 #!/bin/bash
 # ============================================================================
-# Slurm 作业 - 第二批混合训练 (原训练集 + 1101 清洗后 333 条 x6)
-# 从当前最优 checkpoint-737 继续, 强化低频弱类
+# Slurm 作业 - 第二批混合训练（原训练集 + 1101 清洗后 333 条 ×6）
 #
-# 输入: data/finetune_mix2_train.jsonl (22716 条)
-# 起点: output/Qwen3.8-27B-lora-mix/v0-20261012-143722/checkpoint-737 (金标准 91.58%)
-# 验证: data/dev.jsonl (监控遗忘)
+# 输入: data/finetune_mix2_train.jsonl (22,716 条)
+# 起点: 自动选 output/Qwen3.8-27B-lora-mix 中 eval_loss 最低的 checkpoint
+#       （也可 ADAPTERS=... / START_ROOT=... 覆盖）
+# 验证: data/dev.jsonl（监控遗忘）
 # 输出: output/Qwen3.8-27B-lora-mix2/
+# 说明: 与 mix3 是同一代的两个分支（都从 mix 出发），用于对比过采样策略；二选一或都跑。
 # ============================================================================
 #SBATCH --job-name=qwen38_mix2
-#SBATCH --partition=hp_a800
+#SBATCH --partition=a800-2
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
-#SBATCH --gres=gpu:2
+#SBATCH --gres=gpu:a800:2
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/mix2_%j.log
 
 set -euo pipefail
-cd "$SLURM_SUBMIT_DIR"
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
 mkdir -p logs output
 
 # ---------- 定位 qwen 环境 ----------
 PY=""
 for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
-         "/data/home/$USER/run/qwen_conda/envs/qwen/bin/python" \
-         "/data/run01/$USER/qwen_conda/envs/qwen/bin/python"; do
+         "$HOME/miniconda3/envs/qwen/bin/python" \
+         "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 
 # ---------- 路径 ----------
 MODEL_DIR="./Qwen3.8-27B-FP8"
-ADAPTERS="./output/Qwen3.8-27B-lora-mix/v0-20261012-143722/checkpoint-737"
+START_ROOT="${START_ROOT:-./output/Qwen3.8-27B-lora-mix}"
+ADAPTERS="${ADAPTERS:-$(bash scripts/pick_best_ckpt.sh "$START_ROOT")}"
 TRAIN_DATA="./data/finetune_mix2_train.jsonl"
 VAL_DATA="./data/dev.jsonl"
 OUTPUT_DIR="./output/Qwen3.8-27B-lora-mix2"
@@ -44,7 +46,7 @@ OUTPUT_DIR="./output/Qwen3.8-27B-lora-mix2"
 [ -f "$VAL_DATA" ]   || { echo "[ERROR] 验证数据不存在: $VAL_DATA"; exit 1; }
 
 echo "[INFO] model    : $MODEL_DIR"
-echo "[INFO] adapters : $ADAPTERS (继续训练起点)"
+echo "[INFO] adapters : $ADAPTERS (继续训练起点，来自 $START_ROOT)"
 echo "[INFO] train    : $TRAIN_DATA ($(wc -l < "$TRAIN_DATA") 条)"
 echo "[INFO] val      : $VAL_DATA"
 echo "[INFO] output   : $OUTPUT_DIR"
@@ -54,10 +56,10 @@ export PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'
 export IMAGE_MAX_TOKEN_NUM=1024
 export VIDEO_MAX_TOKEN_NUM=128
 export NPROC_PER_NODE=2
-export MASTER_PORT=29519   # 与 1008(29517)/mix(29518) 区分
+export MASTER_PORT=29519
 
-# ---------- 混合训练 (从 checkpoint-737 继续, 1 epoch) ----------
-CUDA_VISIBLE_DEVICES=0,1 \
+# ---------- 混合训练（从 mix 最优 checkpoint 继续，1 epoch） ----------
+CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1}" \
 NPROC_PER_NODE=2 \
 swift sft \
   --model "$MODEL_DIR" \
@@ -96,4 +98,4 @@ swift sft \
 
 echo
 echo "[INFO] 训练完成。输出目录: $OUTPUT_DIR"
-echo "[INFO] 评估: ADAPTER_DIR=<新checkpoint> TEST_DATA=./data/gold_test.jsonl sbatch eval_1008_slurm.sh"
+echo "[INFO] 评估: OUTROOT=$OUTPUT_DIR sbatch eval_slurm.sh"

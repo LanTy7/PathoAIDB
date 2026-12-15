@@ -20,8 +20,10 @@ from collections import Counter, defaultdict
 csv.field_size_limit(10 ** 9)
 sys.stdout.reconfigure(encoding="utf-8")
 
-BJ = r"d:\Object\Beijing"
-DATA = r"d:\Object\BigModel\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+# 原始标注表目录（默认读取独立的 silver-standard 目录，可用环境变量 PATHOAIDB_SILVER_DIR 覆盖）
+RAW_DIR = os.environ.get("PATHOAIDB_SILVER_DIR", "/home/mayue/PathoAIDB_silver-standard_data")
 SEED = 42
 
 LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
@@ -98,9 +100,23 @@ def clean(rows):
 
 
 # 展开 + 清洗
-base = clean(expand(read(os.path.join(BJ, "标注结果_新体系_含原文10000_3.csv"))))
-sup2 = clean(expand(read(os.path.join(DATA, "0916_4000例_去除疾病简称后结果.csv"))))
-sup1 = clean(expand(read(os.path.join(DATA, "02_split_4000.csv"))))
+BASE_CSV = os.environ.get("GOLD_BASE_CSV", os.path.join(RAW_DIR, "标注结果_新体系_含原文10000_3.csv"))
+SUP2_CSV = os.environ.get("GOLD_SUP2_CSV", os.path.join(DATA, "0916_4000例_去除疾病简称后结果.csv"))
+SUP1_CSV = os.environ.get("GOLD_SUP1_CSV", os.path.join(DATA, "02_split_4000.csv"))
+
+if not os.path.isfile(BASE_CSV):
+    sys.exit(f"[ERROR] 缺少主标注表: {BASE_CSV}\n"
+             f"        请确认 silver-standard 目录（PATHOAIDB_SILVER_DIR）或设置 GOLD_BASE_CSV")
+
+def read_optional(path, name):
+    if os.path.isfile(path):
+        return clean(expand(read(path)))
+    print(f"[WARN] 未找到补充源 {name}: {path}（跳过，仅用现有数据源构建）")
+    return []
+
+base = clean(expand(read(BASE_CSV)))
+sup2 = read_optional(SUP2_CSV, "0916/去简称批")
+sup1 = read_optional(SUP1_CSV, "02_split_4000")
 print(f"10000_3 干净: {len(base)}  0916 干净: {len(sup2)}  02 干净: {len(sup1)}")
 
 # 金标准池 = 10000_3 + 0916 (0916 优先覆盖同 key)

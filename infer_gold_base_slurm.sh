@@ -1,12 +1,12 @@
 #!/bin/bash
 # ============================================================================
-# 未训练基座 (原版 Qwen3.8-27B, 不挂 LoRA adapter) 在金标准测试集上的评估
-#   - 与三个微调模型用同一份 gold_test.jsonl, 量化微调收益
+# Slurm 作业 - 未训练基座（Qwen3.8-27B-FP8，不挂 LoRA adapter）在测试集上的评估
+#   - 用于对照微调后收益（与 LoRA 模型使用同一份测试集、同一套解码参数）
 #   - 产出: output/test_pred_gold_base.jsonl + 准确率报告
 # ============================================================================
 #SBATCH --job-name=qwen38_basegold
-#SBATCH --partition=hp_a800
-#SBATCH --gres=gpu:1
+#SBATCH --partition=a800-8
+#SBATCH --gres=gpu:a800:1
 #SBATCH --cpus-per-task=4
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -14,16 +14,17 @@
 #SBATCH --output=logs/qwen38_basegold_%j.log
 
 set -euo pipefail
-cd "$SLURM_SUBMIT_DIR"
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+mkdir -p logs output
 
 # ---- 定位 qwen 环境 ----
 PY=""
 for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
-         "/data/home/$USER/run/qwen_conda/envs/qwen/bin/python" \
-         "/data/run01/$USER/qwen_conda/envs/qwen/bin/python"; do
+         "$HOME/miniconda3/envs/qwen/bin/python" \
+         "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 
 # ---- 配置 ----
@@ -34,12 +35,14 @@ RESULT="${RESULT:-./output/test_pred_gold_base.jsonl}"
 [ -d "$MODEL_DIR" ] || { echo "[ERROR] 模型目录不存在: $MODEL_DIR"; exit 1; }
 [ -f "$TEST_DATA" ] || { echo "[ERROR] 测试集不存在: $TEST_DATA"; exit 1; }
 echo "[INFO] 未训练基座 (无 adapter): $MODEL_DIR"
+echo "[INFO] test    : $TEST_DATA ($(wc -l < "$TEST_DATA") 条)"
+echo "[INFO] result  : $RESULT"
 
 export PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'
 export IMAGE_MAX_TOKEN_NUM=1024
 export VIDEO_MAX_TOKEN_NUM=128
 
-# ---- 批量推理 (与微调版完全一致的解码参数) ----
+# ---- 批量推理（与微调版完全一致的解码参数） ----
 swift infer \
   --model "$MODEL_DIR" \
   --load_data_args false \

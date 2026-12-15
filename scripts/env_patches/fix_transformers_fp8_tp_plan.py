@@ -11,8 +11,11 @@
 """
 import os, shutil, sys
 
-SITE = sys.argv[1] if len(sys.argv) > 1 else \
-    "/home/mayue/run/qwen_conda/envs/qwen/lib/python3.12/site-packages"
+if len(sys.argv) > 1:
+    SITE = sys.argv[1]
+else:
+    import site as _site
+    SITE = _site.getsitepackages()[0]
 TARGET = os.path.join(SITE, "transformers/quantizers/quantizer_finegrained_fp8.py")
 BAK = TARGET + ".bak_fp8tp"
 

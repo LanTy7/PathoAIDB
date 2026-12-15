@@ -3,11 +3,12 @@
 # 人工审核集 (100 条, 无标签) 批量推理
 #   - 输入: data/human_eval_100.jsonl (由 scripts/human_eval_to_jsonl.py 生成)
 #   - 输出: output/human_eval_pred.jsonl (每行含 response)
-#   - 无真值标签, 不做准确率计算, 对错由人工判断
+#   - 无真值标签, 不做准确率计算, 对错由人工判断（审核表用 scripts/make_review_csv.py 生成）
+#   - 默认使用当前最优 mix LoRA；可用 ADAPTER_DIR 覆盖
 # ============================================================================
 #SBATCH --job-name=qwen38_heval
-#SBATCH --partition=hp_a800
-#SBATCH --gres=gpu:1
+#SBATCH --partition=a800-8
+#SBATCH --gres=gpu:a800:1
 #SBATCH --cpus-per-task=4
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -15,28 +16,33 @@
 #SBATCH --output=logs/qwen38_heval_%j.log
 
 set -euo pipefail
-cd "$SLURM_SUBMIT_DIR"
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+mkdir -p logs output
 
 # ---- 定位 qwen 环境 (不依赖 conda 命令) ----
 PY=""
 for c in "$HOME/run/qwen_conda/envs/qwen/bin/python" \
-         "/data/home/$USER/run/qwen_conda/envs/qwen/bin/python" \
-         "/data/run01/$USER/qwen_conda/envs/qwen/bin/python"; do
+         "$HOME/miniconda3/envs/qwen/bin/python" \
+         "$HOME/miniforge3/envs/qwen/bin/python"; do
     if [ -x "$c" ]; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python"; exit 1; }
+[ -n "$PY" ] || { echo "[ERROR] 找不到 qwen 环境 python，请先运行 bash setup.sh"; exit 1; }
 export PATH="$(dirname "$PY"):$PATH"
 echo "[INFO] python: $PY"
 
 # ---- 配置 ----
 MODEL_DIR="${MODEL_DIR:-./Qwen3.8-27B-FP8}"
-ADAPTER_DIR="${ADAPTER_DIR:-./output/Qwen3.8-27B-lora/v0-20260913-222846/checkpoint-1200}"
+OUTROOT="${OUTROOT:-./output/Qwen3.8-27B-lora-mix}"
+if [ -z "${ADAPTER_DIR:-}" ]; then
+    ADAPTER_DIR="$(bash scripts/pick_best_ckpt.sh "$OUTROOT")"
+fi
 EVAL_DATA="${EVAL_DATA:-./data/human_eval_100.jsonl}"
 RESULT="${RESULT:-./output/human_eval_pred.jsonl}"
 
 [ -d "$ADAPTER_DIR" ] || { echo "[ERROR] adapter 目录不存在: $ADAPTER_DIR"; exit 1; }
-[ -f "$EVAL_DATA" ] || { echo "[ERROR] 数据不存在: $EVAL_DATA (先上传并用 scripts/human_eval_to_jsonl.py 转换)"; exit 1; }
+[ -f "$EVAL_DATA" ] || { echo "[ERROR] 数据不存在: $EVAL_DATA (用 scripts/human_eval_to_jsonl.py 生成)"; exit 1; }
 echo "[INFO] adapter: $ADAPTER_DIR"
+echo "[INFO] data   : $EVAL_DATA"
 
 export PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'
 export IMAGE_MAX_TOKEN_NUM=1024

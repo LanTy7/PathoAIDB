@@ -6,8 +6,14 @@
 > - 生成时间：2026-12-14（Asia/Shanghai）
 > - 生成背景：项目由上一任负责人（其集群平台）移交给当前负责人，并迁移到新的 Linux 集群（Slurm）平台。
 > - 调研方式：**只读检查**（全部 `docs/`、`reports/`、`data/` 样本，`scripts/` 71 个文件，根目录 29 个 shell 脚本）+ 新集群 2 个 <3 分钟的 GPU 探针作业；**未修改任何文件**。
-> - 项目根目录：`/home/mayue/PathoAIDB_Original_Version`（2026-12-14 由 `/home/mayue/PathoAIDB` 原地重命名而来，内容与 inode 均未变）
-> - 配套目录：`/home/mayue/PathoAIDB_Optimized_version`（新建、当前为空；后续按需从原版搬运数据/代码，**暂不搬**）
+> **⚠️ 2026-12-15 状态更新（后续接手以优化版为准）**
+> - 原版目录：`/home/mayue/PathoAIDB`（用户已把 12-14 的 `PathoAIDB_Original_Version` 改回此名，内容未变）
+> - **优化版仓库（当前工作目录）**：`/home/mayue/PathoAIDB_Optimized_Version`（已初始化 Git；权重已落位；脚本已适配新集群）
+> - 环境就绪：`~/run/qwen_conda/envs/qwen`（Python 3.12.16 + torch 2.6.0+cu124 + ms-swift 4.5.2；含 2 个兼容补丁）
+> - 权重：`PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8`（82 文件 / 28.77 GiB，CRC 通过）
+> - 训练计划：不再使用旧 checkpoint-1200/737，**从零重训**（基线 → mix → mix2/mix3）
+> - 原始 silver-standard 标注表：`/home/mayue/PathoAIDB_silver-standard_data/`
+> - 最新部署/训练/评估说明：`PathoAIDB_Optimized_Version/README.md` 与 `docs/DEPLOY_AND_INFER.md`；本文档下方内容为 12-14 的调研报告（历史分析，集群/路径以新文档为准）。
 > - 新集群信息出处：`/home/mayue/cluster_info/cluster_linux_platform_info.md` + 本报告第 6 节的实测补充。
 
 ---

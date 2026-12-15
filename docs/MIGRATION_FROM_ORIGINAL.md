@@ -1,7 +1,7 @@
 # 优化版目录搭建说明（从原版搬运记录）
 
 > 日期：2026-12-15
-> 原版目录：`/home/mayue/PathoAIDB`（保持原样，未修改）
+> 原版目录：`/home/mayue/PathoAIDB`（保持原样，未修改；用户已于 12-15 将其从 `PathoAIDB_Original_Version` 改回此名）
 > 优化版目录：`/home/mayue/PathoAIDB_Optimized_Version`（本文档所在仓库）
 > 原则：只搬运重新训练 / 测试 / 微调所需的代码、数据、文档；一次性分析脚本、旧集群实验脚本、无关文件不入库。
 
@@ -29,7 +29,7 @@
 
 ### 1.3 代码
 
-**根目录入口/配置**：`train_lora.sh`、`train_lora_slurm.sh`、`train_lora_mix_slurm.sh`、`train_lora_mix2_slurm.sh`、`train_lora_mix3_slurm.sh`、`eval_1008_slurm.sh`、`infer_gold_base_slurm.sh`、`infer_human_eval_slurm.sh`、`infer_0921_slurm.sh`、`merge_lora.sh`、`infer_test.sh`、`setup.sh`、`download_model.sh`、`requirements.txt`、`environment.yml`、`.gitignore`（重写）
+**根目录入口/配置**：`train_lora.sh`、`train_lora_slurm.sh`、`train_lora_mix_slurm.sh`、`train_lora_mix2_slurm.sh`、`train_lora_mix3_slurm.sh`、**`eval_slurm.sh`（由旧 `eval_1008_slurm.sh` 改名）**、`infer_gold_base_slurm.sh`、`infer_human_eval_slurm.sh`、`infer_0921_slurm.sh`、`merge_lora.sh`、`infer_test.sh`、`setup.sh`、`download_model.sh`、`requirements.txt`、`environment.yml`、`.gitignore`（重写）、`.gitattributes`（新增）
 
 **`scripts/`（21 个）**：
 `csv2jsonl.py`、`build_gold_split.py`、`build_mix_train.py`、`build_mix2_train.py`、`build_mix3_train.py`、`finetune_1008_to_jsonl.py`、`clean_1101.py`（原 `_clean_1101.py`，去掉下划线前缀）、`build_test_fixed.py`、`convert_cartesian_infer.py`、`split_infer_jsonl.py`、`parse_infer_result.py`、`calc_acc.py`、`calc_full_metrics.py`、`pick_best_ckpt.sh`、`check_env.py`、`verify_model.py`、`download_model_local.py`、`gen_md5_manifest.py`、`token_stats.py`、`human_eval_to_jsonl.py`、`make_review_csv.py`
@@ -76,3 +76,21 @@
 - `data/` 已复制 23 个文件 md5 与原版全部一致（23/23 OK）；
 - `scripts/` 已复制 21 个文件 md5 与原版全部一致（21/21 OK）；
 - 权重 82 文件 / 66 safetensors / 29G，CRC32 已通过（见 `docs/ENV_DEPLOY_NOTES.md`）。
+
+---
+
+## 5. 新集群适配改动摘要（2026-12-15）
+
+| 类别 | 改动 |
+|---|---|
+| 分区/卡型 | 训练脚本：`hp_a800`/`gpu_h200` → **`a800-2`** + `--gres=gpu:a800:2`（2×A800 80GB）；评估/推理脚本：→ **`a800-8`** + `--gres=gpu:a800:1` |
+| 环境定位 | 所有 Slurm 脚本的 python 查找改为 `$HOME/run/qwen_conda/envs/qwen/bin/python`（首选）＋ `~/miniconda3` 等本地回退；`train_lora_slurm.sh` 的 conda 查找同步 |
+| 起点 checkpoint | 不再写死旧 `v0-*/checkpoint-1200/737`；`train_lora_mix*` / `eval_slurm.sh` / `infer_*` 改为用 `scripts/pick_best_ckpt.sh` 自动选输出目录中 `eval_loss` 最低的 checkpoint（可 `ADAPTERS=`/`ADAPTER_DIR=`/`OUTROOT=`/`START_ROOT=` 覆盖）|
+| 脚本改名 | `eval_1008_slurm.sh` → `eval_slurm.sh`（默认评估 `gold_test.jsonl`，旧测试集用 `TEST_DATA=./data/test.jsonl`）|
+| GPU 可见性 | 训练脚本 `CUDA_VISIBLE_DEVICES` 改为 `${CUDA_VISIBLE_DEVICES:-0,1}`（保留 Slurm 分配，避免覆盖多作业节点上的分配）|
+| 作业时限 | 按任务设置：基线 24h、mix 12h、评估 4h、人工审核 2h、生产推理 72h（新集群上限 7 天）|
+| Windows 路径 | `build_mix_train.py`、`build_mix2_train.py`、`build_mix3_train.py`、`build_test_fixed.py`、`build_gold_split.py`、`clean_1101.py`、`gen_md5_manifest.py` 全部改为仓库相对路径 `data/`；`build_gold_split.py` 默认读取 `/home/mayue/PathoAIDB_silver-standard_data`，补充源缺失时跳过并告警；`build_test_fixed.py` 缺修正源时明确报错；`gen_md5_manifest.py` 改为生成核心数据清单 `data/data_md5.txt` |
+| 环境补丁 | 新增 `scripts/env_patches/`（deepspeed、transformers FP8 两个补丁脚本，自动定位 site-packages）；`setup.sh` 重写为新集群一键部署（Miniconda→环境→torch→依赖→补丁→自检）|
+| 文档 | 新写 `README.md`；`docs/DEPLOY_AND_INFER.md` 重写为新集群版；`docs/ENV_DEPLOY_NOTES.md` 更新权重落位信息 |
+| 行尾符 | `.gitattributes` 统一 LF；`data/test_fixed_changes.csv` 与 reports 下 3 个日志由 CRLF 规范为 LF（内容一致）；其余 data 文件保持原版字节，`gold_md5.txt` 仍校验通过 |
+| 其他 | `Agents.md` 保留为历史项目理解报告并在文首补充 2026-12-15 状态更新 |

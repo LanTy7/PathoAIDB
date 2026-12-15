@@ -11,7 +11,9 @@
 import json
 import random
 
-ROOT = "d:/Object/BigModel/data"
+import os
+
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 ORIG = f"{ROOT}/train.jsonl"
 NEW = f"{ROOT}/finetune_1008_train.jsonl"
 OUT = f"{ROOT}/finetune_mix_train.jsonl"

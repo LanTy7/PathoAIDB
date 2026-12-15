@@ -6,7 +6,9 @@ import json
 import random
 from collections import Counter
 
-ROOT = "d:/Object/BigModel/data"
+import os
+
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 ORIG = f"{ROOT}/train.jsonl"
 NEW = f"{ROOT}/finetune_1101_train.jsonl"
 OUT = f"{ROOT}/finetune_mix3_train.jsonl"

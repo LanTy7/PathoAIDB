@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================
 # 从训练输出目录中选出 eval_loss 最低且磁盘上仍存在的 checkpoint
-# 用法: bash scripts/pick_best_ckpt.sh ./output/Qwen3.8-27B-lora-data-all-1
+# 用法: bash scripts/pick_best_ckpt.sh ./output/Qwen3.8-27B-lora-mix
 # 输出: stdout = 最优 checkpoint 目录路径; stderr = 选择过程信息
 # ============================================================
 set -euo pipefail

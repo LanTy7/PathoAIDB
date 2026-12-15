@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """清洗 1101标注结果: 疾病/病原体同义归一 + 噪声词删除 + 去重 + 去标签前缀。"""
+import os
+
 import pandas as pd
 import json
 from collections import Counter
@@ -177,7 +179,11 @@ def strip_prefix(s):
     return s
 
 
-df = pd.read_excel("d:/Object/BigModel/data/1101_labeled.xlsx")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+OUTPUT = os.path.join(ROOT, "output")
+
+df = pd.read_excel(os.path.join(DATA, "1101_labeled.xlsx"))
 
 # 1) strip 空格
 df["病原体"] = df["病原体"].astype(str).str.strip()
@@ -213,7 +219,8 @@ print(f"\n清洗后唯一疾病数: {df['疾病'].nunique()}")
 print(f"清洗后唯一病原体数: {df['病原体'].nunique()}")
 
 # 6) 输出清洗结果 (供检查) + 转训练 JSONL
-out_xlsx = "d:/Object/BigModel/output/1101标注结果_清洗.xlsx"
+os.makedirs(OUTPUT, exist_ok=True)
+out_xlsx = os.path.join(OUTPUT, "1101标注结果_清洗.xlsx")
 df_out = df[["PMID", "病原体", "疾病", "clean_label", "证据句", "摘要"]].rename(
     columns={"clean_label": "预测类别"})
 df_out.to_excel(out_xlsx, index=False)
@@ -227,7 +234,7 @@ USER_TMPL = ("请判断以下文献摘要中，病原体与疾病之间的关系
              "只输出一个类别名称，不要输出任何其他内容。")
 LABELS_STR = "、".join(LABELS)
 
-out_jsonl = "d:/Object/BigModel/data/finetune_1101_train.jsonl"
+out_jsonl = os.path.join(DATA, "finetune_1101_train.jsonl")
 n = 0
 with open(out_jsonl, "w", encoding="utf-8") as f:
     for _, row in df.iterrows():

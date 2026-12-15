@@ -1,49 +1,54 @@
 #!/bin/bash
 # ============================================================================
-# Slurm 作业提交脚本 - Qwen3.8-27B-FP8 LoRA 微调
+# Slurm 作业 - Qwen3.8-27B-FP8 LoRA 微调（基线重训，新集群适配版）
 #
+# 用途: 从零训练基线 LoRA 模型（data/train.jsonl 20,718 条，2 epoch）
 # 用法:
 #   sbatch train_lora_slurm.sh
+#   若 a800-2 排队较久，可换 8 卡节点申请 2 卡:
+#   sbatch -p a800-8 --gres=gpu:a800:2 train_lora_slurm.sh
 #
-# 注意: 分区名/模块名/卡数请按你的超算中心实际文档修改 (标有 <== 的行)
+# 新集群说明:
+#   - GPU 分区: a800-2 (gpu6, 2×A800 80GB) / a800-8 (gpu1,3,4, 每节点 8×A800 80GB)
+#   - 环境: ~/run/qwen_conda/envs/qwen (Python 3.12 + torch 2.6.0+cu124)，先 bash setup.sh
+#   - 纯 DDP：FP8 反量化后每卡约 54.8GB 权重，ZeRO-3 不参与分片，单卡必须 80GB
+#   - 基线 1,288 步，旧集群 2×A800 约 6.4h，本作业预留 24h
+#   - 输出: output/Qwen3.8-27B-lora/v0-<时间戳>/checkpoint-*
 # ============================================================================
 #SBATCH --job-name=qwen38_sft
-#SBATCH --partition=hp_a800             # gpu_a800(152卡) / hp_a800 / gpu_h100 / gpu_h200
+#SBATCH --partition=a800-2
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=8               # <== 核卡比限制: 每卡最多 4 核
-#SBATCH --gres=gpu:2                    # <== 申请 GPU 卡数 (与 NPROC_PER_NODE 一致)
-#SBATCH --time=72:00:00                 # <== 最长运行时间
-#SBATCH --output=logs/%x_%j.log
-#SBATCH --error=logs/%x_%j.log
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:a800:2
+#SBATCH --time=24:00:00
+#SBATCH --output=logs/qwen38_sft_%j.log
+#SBATCH --error=logs/qwen38_sft_%j.log
 
 set -euo pipefail
-mkdir -p logs
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+mkdir -p logs output
 
-# ---------- 超算模块加载 (按实际环境取消注释/修改) ----------
-# module purge
-# module load cuda/12.8                 # <== 仅 *_offload 模式需要 (DeepSpeedCPUAdam 编译); zero3 不需要
-# module load anaconda3/2024.10         # <== 若超算用 module 提供 conda
-
-# ---------- 激活 conda 环境 ----------
+# ---------- 激活 conda 环境（无需 module load） ----------
 if ! command -v conda >/dev/null 2>&1; then
-    for c in "$HOME/qwen_conda" "$HOME/run/qwen_conda" "/data/run01/$USER/qwen_conda" "$HOME/miniconda3" "$HOME/miniforge3" /opt/conda; do
-        [ -x "$c/bin/conda" ] && export PATH="$c/bin:$PATH" && break
+    for c in "$HOME/run/qwen_conda" "$HOME/qwen_conda" "$HOME/miniconda3" "$HOME/miniforge3" "/opt/app/anaconda3"; do
+        if [ -x "$c/bin/conda" ]; then export PATH="$c/bin:$PATH"; break; fi
     done
 fi
+command -v conda >/dev/null 2>&1 || { echo "[ERROR] 找不到 conda，请先运行 bash setup.sh"; exit 1; }
 # shellcheck disable=SC1091
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate qwen
 
-# ---------- 训练参数 (与 train_lora.sh 相同的变量, 此处可覆盖) ----------
+# ---------- 训练参数（与 train_lora.sh 同名变量，可在此覆盖） ----------
 export NPROC_PER_NODE=2
-# export DEEPSPEED=zero3   # 弃用: A800+FP8 下 zero3 不分片(每卡仍驻留完整权重), 改纯 DDP
-export MODEL_DIR=./Qwen3.8-27B-FP8     # 不做 FP8->bf16 转换了 (50GiB 磁盘配额放不下 54GB), 直接用 FP8
+# export DEEPSPEED=zero3   # 弃用：A800+FP8 下 zero3 不分片（每卡仍驻留完整权重），纯 DDP 即可
+export MODEL_DIR=./Qwen3.8-27B-FP8
+export OUTPUT_DIR=./output/Qwen3.8-27B-lora
 export SAVE_STEPS=400
-export MAX_LENGTH=1024                 # 纯 DDP 下每卡 54.8GB 权重 + 激活; 1024 留足余量, 跑通后可回调 1536
+export MAX_LENGTH=1024                 # 纯 DDP 下每卡 54.8GB 权重 + 激活；1024 留足余量
 export GRAD_ACC_STEPS=16               # 全局 batch = 2×1×16 = 32
 
-# Slurm 把本脚本拷贝到计算节点 /var/spool 下执行, $0 指向拷贝路径,
-# 不能用 $(dirname "$0") 定位训练脚本; SLURM_SUBMIT_DIR = sbatch 时的目录
-cd "${SLURM_SUBMIT_DIR:-$PWD}"
+# Slurm 把本脚本拷贝到计算节点 /var/spool 下执行，$0 指向拷贝路径，
+# 不能用 $(dirname "$0") 定位训练脚本；SLURM_SUBMIT_DIR = sbatch 时的目录
 srun bash ./train_lora.sh

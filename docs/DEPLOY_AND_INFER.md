@@ -1,263 +1,272 @@
-# 新集群部署与推理方案
+# 新集群部署、训练与评估指南（PathoAIDB 优化版）
 
-> 适用项目：病原体-疾病关系十分类（Qwen3.8-27B-FP8 + LoRA）
-> 已验证环境：Python 3.12 / torch 2.6.0 / ms-swift 4.5.2 / transformers 5.16.1
-> 锁定依赖见 `requirements.txt`，离线依赖见 `offline_pack/requirements_offline.txt`
+> 适用项目：病原体—疾病关系十分类（Qwen3.8-27B-FP8 + LoRA，ms-swift）
+> 适用集群：`public_cluster_rocky_8`（Rocky Linux 8.10，Slurm 22.05.8）
+> 已验证环境：Python 3.12.16 / torch 2.6.0+cu124 / ms-swift 4.5.2 / transformers 5.16.1 / fla 0.5.2 / liger-kernel 0.8.2 / deepspeed 0.19.6
+> 环境部署记录与补丁：见 [ENV_DEPLOY_NOTES.md](ENV_DEPLOY_NOTES.md)；原版搬迁记录：见 [MIGRATION_FROM_ORIGINAL.md](MIGRATION_FROM_ORIGINAL.md)
 
 ---
 
-## 0. 分发清单（百度网盘放什么）
+## 0. 集群与目录概览
 
-| 包 | 内容 | 体积 | 是否必须上传 |
-|---|---|---|---|
-| `BigModel_src_<日期>.tar.gz` | 代码、Slurm 脚本、脚本工具、测试/训练数据、文档、PPT | 约 60–80 MB | 必须 |
-| `offline_pack/` | 166 个 wheel + Miniconda 安装器 + 离线安装脚本 | 3.8 GB | 集群无外网时必须 |
-| `Qwen3.8-27B-FP8/` | 基座权重 82 个文件 | 28.8 GB | 建议集群侧下载（见 §3） |
-| `output/` 训练产物 | checkpoint、预测结果 | 视情况 | 不需要 |
+| 项目 | 值 |
+|---|---|
+| 登录节点 | `workstation`（无 GPU；**可联网**，所有下载/安装在登录节点完成）|
+| 训练分区（2 卡） | **`a800-2`** = gpu6（2×A800 80GB PCIe，64 核）——与旧集群 2×A800 完全等价 |
+| 训练分区（8 卡/共享） | **`a800-8`** = gpu1/3/4（每节点 8×A800 80GB，112 核）|
+| 评估/推理分区 | `a800-8`（申请 1 卡，可与训练并行）；`a100-8` 为 **A100 40GB**，装不下 27B 训练，不要用于训练 |
+| 计算节点网络 | **无外网**（训练/评估不需要外网；依赖必须先装好）|
+| 作业时限 | 单作业最长 7 天；QoS `normal`；`gpas` 分区对 mayue 不可用 |
+| 内存调度 | `RealMemory=1` → 内存不参与调度，需自行估算避免节点 OOM |
+| conda 环境 | `~/run/qwen_conda/envs/qwen`（Python 3.12）；`/opt/app/anaconda3` 只读且为 3.8，不用 |
+| 工作目录 | 项目根 `PathoAIDB_Optimized_Version/`；权重 `./Qwen3.8-27B-FP8/`；输出 `./output/` |
 
-上传后在集群执行：
-
-```bash
-mkdir -p ~/run/BigModel && tar -xzf BigModel_src_<日期>.tar.gz -C ~/run/BigModel
-cd ~/run/BigModel && ls          # 应看到 train_lora*.sh / scripts/ / data/ / requirements.txt
-```
+> 所有 Slurm 脚本都假设 **在项目根目录执行 `sbatch`**（脚本内部 `cd "$SLURM_SUBMIT_DIR"`，使用 `./data/...`、`./Qwen3.8-27B-FP8` 等相对路径）。
 
 ---
 
 ## 1. 集群前置检查
 
 ```bash
-sinfo -o "%P %n %t %G %m" | head -30          # 确认分区名、卡型、显存
-nvidia-smi                                     # 确认驱动版本 ≥ 550（满足 CUDA 12.4 运行时）
-ldd --version | head -1                        # glibc ≥ 2.17
-which nvcc; nvcc -V                            # 可选，编译 flash-attn / deepspeed 内核需要
-df -h ~                                        # 预留 ≥ 80 GB（权重 29 GB + 输出 + 缓存）
+sinfo -o "%P %t %G %D" | grep -E "a800|a100"    # 分区与卡型
+srun --partition=a800-8 --gres=gpu:a800:1 --cpus-per-task=4 --time=00:05:00 bash -c 'hostname; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv'
+df -h ~                                          # /home 池约 736T 可用
+ldd --version | head -1                          # glibc 2.28 >= 2.17
 ```
-
-分区名必须与脚本 `#SBATCH --partition=` 一致。本方案默认：
-
-| 要求 | 分区 | 用途 |
-|---|---|---|
-| A800 80GB（原集群） | `hp_a800` | 评估、推理 |
-| H200 141GB | `gpu_h200` | 27B 训练首选 |
-| H100 80GB | `gpu_h100` | 训练备选（需降 `MAX_LENGTH`） |
 
 ---
 
-## 2. 环境部署（三选一）
+## 2. 环境部署
 
-### A. 集群有外网（推荐）
+### 2.1 一键部署（推荐，登录节点执行）
 
 ```bash
-cd ~/run/BigModel
-bash setup.sh                       # 创建 qwen 环境 + 装 torch 2.6.0/cu124 + 依赖
-conda activate qwen
-python scripts/check_env.py         # 四项自检：Python / GPU / 依赖 / 模型
+cd ~/PathoAIDB_Optimized_Version
+bash setup.sh
 ```
 
-自定义：`CONDA_ENV_NAME`、`TORCH_INDEX`（驱动新可用 cu126）、`USE_MIRROR=1`、`SKIP_FLASH_ATTN=1`。
+`setup.sh` 会：装 Miniconda 到 `~/run/qwen_conda` → 建 `qwen` 环境（Python 3.12）→ 装 torch 2.6.0+cu124（PyPI 版即 cu124）→ 装 `requirements.txt` → 应用 `scripts/env_patches/` 两个兼容补丁 → 运行 `scripts/check_env.py`。
 
-### B. 集群无外网（离线包）
-
-```bash
-cd ~/run/BigModel/offline_pack
-bash install_offline.sh             # 自带 Miniconda + Python 3.12 + 166 wheels
-```
-
-### C. 复用集群已有环境
+### 2.2 手动步骤（等价）
 
 ```bash
-conda create -n qwen python=3.12 -y && conda activate qwen
+# 1) Miniconda（清华镜像，md5 42b741595863f36e0fc215856758d0a6）
+curl -fL -o Miniconda3-py312_24.7.1-0-Linux-x86_64.sh \
+  https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-py312_24.7.1-0-Linux-x86_64.sh
+bash Miniconda3-py312_24.7.1-0-Linux-x86_64.sh -b -p ~/run/qwen_conda
+source ~/run/qwen_conda/etc/profile.d/conda.sh && conda create -n qwen python=3.12 -y && conda activate qwen
+# 2) PyTorch（不要走 download.pytorch.org：实测 ~1MB/s；PyPI 的 2.6.0 就是 cu124 构建）
+pip install torch==2.6.0 torchvision==0.21.0
+# 3) 其余依赖
 pip install -r requirements.txt
-pip install flash-attn==2.8.3 --no-build-isolation    # 可选
+# 4) 兼容补丁（幂等）
+SITE=$(python -c 'import site; print(site.getsitepackages()[0])')
+python scripts/env_patches/fix_deepspeed_torch26_schema.py "$SITE"
+python scripts/env_patches/fix_transformers_fp8_tp_plan.py "$SITE"
+# 5) 自检
 python scripts/check_env.py
 ```
 
-> 硬性要求：Python 3.12（`flash-linear-attention` 不支持其他版本）、torch 2.6.0。
-> `flash-attn` / `causal-conv1d` 不装也能训练与推理，脚本默认 `ATTN_IMPL=sdpa`。
+### 2.3 两个兼容补丁（缺一不可，重建环境时需重打）
+
+1. **deepspeed 0.19.6 × torch 2.6.0**：`compile/custom_ops/tp_collectives.py` 用 `list[int]` 注解注册 custom op，torch 2.6 只认 `typing.List[int]` → 改为 `List[int]`（语义不变；该模块仅 deepcompile/autotp 用，本项目纯 DDP 不经过）。
+2. **transformers 5.16.1 fine-grained FP8 TP-plan bug**：`quantizer_finegrained_fp8.py` 中 `_impl_tp_layer_overrides.get(impl)` 在非 MoE 时返回 None → 与上游 5.17 修复一致改为 `.get(impl, {})`。**不修则权重无法加载**。
+
+> 两个补丁脚本均幂等，重复执行会打印 `[SKIP]`；原文件备份 `.bak_*` 保留在有问题的 site-packages 中。
+
+### 2.4 验证
+
+```bash
+python scripts/check_env.py                          # 登录节点：11/11 核心项 PASS（CUDA 不可用属正常）
+# 计算节点（必须）：
+srun --partition=a800-8 --gres=gpu:a800:1 --cpus-per-task=4 --time=00:15:00 \
+  bash -c 'cd '"$PWD"'; export PATH=$HOME/run/qwen_conda/envs/qwen/bin:$PATH
+           python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"'
+```
+预期：`True NVIDIA A800 80GB PCIe`。
+> 登录节点上 `import fla` / `import deepspeed` 会因无 GPU 报 `0 active drivers`，属正常；计算节点上全部 import OK。
 
 ---
 
 ## 3. 基座权重
 
-已下载好的 `Qwen3.8-27B-FP8/`（82 个文件，28.8 GB）可直接上传网盘分发；也可在集群侧拉取：
+权重已落位：`./Qwen3.8-27B-FP8/`（82 文件 / 66 safetensors / 28.77 GiB；CRC32 已通过）。校验：
 
 ```bash
-# 有外网
-bash download_model.sh                     # modelscope 下载
-# 或手动
-modelscope download --model Qwen/Qwen3.8-27B-FP8 --local_dir ./Qwen3.8-27B-FP8
-
-# 校验（文件数 82，safetensors 完整可加载）
-python scripts/verify_model.py --model ./Qwen3.8-27B-FP8
+python scripts/verify_model.py      # 期望 CRC32_ALL_OK
 ```
 
-权重目录必须与文档同级，脚本默认 `MODEL_DIR=./Qwen3.8-27B-FP8`。
+若需重新下载（登录节点，建议直连不走代理）：
+
+```bash
+env -u http_proxy -u https_proxy -u all_proxy python scripts/download_model_local.py   # 直连 resolve URL、断点续传；约 17-20 分钟
+# 或: env -u http_proxy -u https_proxy -u all_proxy bash download_model.sh
+```
 
 ---
 
 ## 4. 目录布局
 
 ```
-BigModel/
-├── Qwen3.8-27B-FP8/                 # 基座权重（29 GB）
-├── data/
-│   ├── train.jsonl                  # 原始训练集
-│   ├── finetune_mix3_train.jsonl    # 当前最优训练集（22516 条）
-│   ├── dev.jsonl                    # 验证集
-│   ├── test.jsonl / gold_test.jsonl # 普通测试集 / 金标准测试集
-│   └── infer_0921_*.jsonl           # 生产推理输入（大文件单独传）
-├── output/                          # 训练产物 output/<name>/v*/checkpoint-*
-├── scripts/                         # 数据处理、解析、指标工具
-├── logs/                            # Slurm 日志（脚本自动创建）
-└── train_lora*_slurm.sh / infer_*_slurm.sh / eval_1008_slurm.sh
+PathoAIDB_Optimized_Version/
+├── Qwen3.8-27B-FP8/              # 基座权重 (.gitignore)
+├── data/                         # 数据 (.gitignore；23 文件约 277MB)
+├── scripts/                      # 数据处理/指标/解析/校验/env_patches
+├── docs/ reports/ Agents.md      # 文档与历史报告
+├── output/                       # 训练产物 output/<任务>/v0-<时间戳>/checkpoint-* (.gitignore)
+├── logs/                         # Slurm 日志 (.gitignore)
+└── train_lora*_slurm.sh / eval_slurm.sh / infer_*_slurm.sh / setup.sh ...
 ```
 
 ---
 
-## 5. 训练方案
+## 5. 训练方案（从零重训流程）
 
-### 5.1 脚本选择
+> ⚠️ 旧集群 checkpoint（`checkpoint-1200` / `checkpoint-737`）**不再使用**，全部重训。
+> 旧集群已验证的超参与数据组合保留；下表中「重训起点」均为新流程自动选取。
 
-| 场景 | 脚本 | 关键差异 |
-|---|---|---|
-| H200（141 GB） | `train_lora_mix3_slurm.sh` | `--max_length 1024`，2 卡 |
-| H100 / A800（80 GB） | `train_lora_mix3_h100_slurm.sh` | `--max_length 512`，2 卡 |
-| 从零重训基线 | `train_lora_slurm.sh` | 读 `train.jsonl`，zero3 |
+### 5.1 脚本与顺序
 
-当前最优基线（务必保留，作为继续训练的起点）：
+| 步骤 | 脚本 | 数据 | 重训起点 | 输出目录 | 预计（2×A800）|
+|---|---|---|---|---|---|
+| ① 基线 | `train_lora_slurm.sh` | `data/train.jsonl`(20,718)，2 epoch | 基座（无 adapters）| `output/Qwen3.8-27B-lora` | ~6–7h（1,288 步）|
+| ② mix | `train_lora_mix_slurm.sh` | `data/finetune_mix_train.jsonl`(23,712)，1 epoch | 自动选①最优 ckpt | `output/Qwen3.8-27B-lora-mix` | ~4h（737 步）|
+| ③-A mix2 | `train_lora_mix2_slurm.sh` | `data/finetune_mix2_train.jsonl`(22,716)，1 epoch | 自动选②最优 ckpt | `output/Qwen3.8-27B-lora-mix2` | ~4h |
+| ③-B mix3 | `train_lora_mix3_slurm.sh` | `data/finetune_mix3_train.jsonl`(22,516)，1 epoch | 自动选②最优 ckpt | `output/Qwen3.8-27B-lora-mix3` | ~4h |
 
-```
-output/Qwen3.8-27B-lora-mix/v0-20261012-143722/checkpoint-737
-金标准 91.58% / macro-F1 83.18% / 普通测试集 91.7%
-```
+- 「自动选最优 ckpt」由 `scripts/pick_best_ckpt.sh` 完成（按 `trainer_state.json` 中 `eval_loss` 最低且磁盘存在的 checkpoint）；也可用 `ADAPTERS=...` / `START_ROOT=...` 覆盖。
+- mix2 与 mix3 是同一代的两个分支（都从 mix 出发）：mix2 = 1101 数据×6；mix3 = 益生菌×1、其余×6（修复益生菌过拟合）。
+- 基线训练入口 `train_lora.sh` 默认 `VAL_DATA=./data/dev.jsonl`、`OUTPUT_DIR=./output/Qwen3.8-27B-lora`；所有超参可用环境变量覆盖。
 
-### 5.2 提交
+### 5.2 关键超参（沿用已验证配方）
+
+- LoRA：`rank=8`、`alpha=32`、`target_modules=all-linear`；`bf16`、`attn_impl=sdpa`、`gradient_checkpointing=true`、`use_liger_kernel=true`、`add_non_thinking_prefix=true`、`loss_scale=ignore_empty_think`。
+- 全局 batch = 2×1×16 = 32；`lr_scheduler_type=cosine`、`warmup_ratio=0.05`。
+- 基线：`LR=1e-4`、`epochs=2`；续训：`LR=5e-5`、`epochs=1`；`max_length=1024`（80GB 卡临界，OOM 降 768/512）；`save_steps/eval_steps=400`（基线）/`200`（mix 系列）；`save_total_limit=3`。
+- 显存硬约束：FP8 反量化后每卡约 54.8GB 权重；**纯 DDP 即可，不要开 ZeRO-3**（A800+FP8 下 ZeRO-3 不参与分片）；OOM 根因是 `fla` 的 `chunk_gated_delta_rule_bwd`，加卡不解决单卡 OOM。
+
+### 5.3 提交与监控
 
 ```bash
-sbatch train_lora_mix3_slurm.sh           # H200
-sbatch train_lora_mix3_h100_slurm.sh      # H100（两个都排，哪个先 R 就 scancel 另一个）
+sbatch train_lora_slurm.sh
 squeue -u $USER
-grep -E "eval_loss|best_model_checkpoint" logs/mix3_*.log | tail
+tail -f logs/qwen38_sft_*.log               # 关注 eval_loss / best checkpoint
+# 断点续训（可选）：在 swift sft 命令后加 --resume_from_checkpoint <ckpt 路径>
 ```
 
-### 5.3 训练要点（踩过的坑）
+### 5.4 已踩过的坑（务必遵守）
 
-1. **必须混合训练**：只喂新增 998 条 → 金标准从 90.76% 掉到 85.03%（无明确定论类 0 样本导致灾难性遗忘）。正确做法是「原训练集全量 + 新数据过采样」，即 `finetune_mix3_train.jsonl`。
-2. **过采样要按类分别设倍率**：益生菌全部 ×6 会让该类 recall 从 83.78% 掉到 79.73%。mix3 的策略是益生菌 ×1、其余新数据 ×6。
-3. **OOM 根因在线性注意力反向内核**：报错 `chunk_gated_delta_rule_bwd_kernel` 来自 `fla` 库（Qwen3.8 GatedDeltaNet），不是 liger。显存随序列长度近线性增长，80 GB 卡上 `max_length=1024` 临界。
-4. **加卡不解决 80 GB 单卡 OOM**：纯 DDP 每卡仍持完整 54.8 GB 权重；FP8 反量化路径在 A800/H100 上不参与 ZeRO-3 分片。要么换 141 GB 卡，要么降 `max_length`。
-5. 调参顺序：`max_length 1024 → 768 → 512` → `per_device_train_batch_size` 保持 1 → `gradient_accumulation_steps` 补回全局 batch。
+1. 小数据纯续训会灾难性遗忘（998 条纯续训 → 85.03%）；必须混合全量旧数据。
+2. 少数类过采样按类设置倍率（益生菌 ×6 会掉召回）。
+3. 不要用简称训练/测试（去简称 +2.97pp）。
+4. 提示词/标签表逐字一致。
+5. 评估以 `gold_test` 为准；旧 `test.jsonl` 同源偏高。
+6. 推理必须用原始 `index` 对齐回写（见 §7）。
 
-### 5.4 常用环境变量
+---
+
+## 6. 评估方案
 
 ```bash
-ADAPTERS=./output/.../checkpoint-737   # 继续训练起点
-TRAIN_DATA=./data/finetune_mix3_train.jsonl
-LR=5e-5  EPOCHS=1  GRAD_ACC=16  MAX_LENGTH=1024
+# 默认：gold_test + 自动选 output/Qwen3.8-27B-lora-mix 最优 ckpt
+sbatch eval_slurm.sh
+
+# 指定 checkpoint / 测试集 / 输出
+ADAPTER_DIR=./output/Qwen3.8-27B-lora-mix/v0-.../checkpoint-XXX \
+  TEST_DATA=./data/test.jsonl RESULT=./output/test_pred.jsonl sbatch eval_slurm.sh
+
+# 评估基线（从 output/Qwen3.8-27B-lora 自动选最优 ckpt）
+OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh
+
+# 未训练基座（无 adapter）对照
+sbatch infer_gold_base_slurm.sh
+```
+
+- `eval_slurm.sh` 内部：`swift infer`（temperature 0、max_new_tokens 64、thinking off）→ `scripts/calc_acc.py`（准确率/类召回/混淆/`*_detail.jsonl`）。
+- 完整指标：`python scripts/calc_full_metrics.py base:output/..._detail.jsonl mix:output/..._detail.jsonl`。
+- 数据集口径：`gold_test.jsonl`（3,680，PMID 70/10/20 切分防泄漏，**主指标**）、`test.jsonl`（2,569，同源偏高）、`test_fixed.jsonl`（460 处人工修正）。
+- 旧集群参考基线（重训后须重新建立）：基线 90.76% / mix 91.58%（macro-F1 83.18）在 gold_test 上；基线旧 test 93.11%。
+- **重训验收**：① `eval_slurm.sh` 在 gold_test 上给出基线/ mix 的准确率与 macro-F1；② 若迁移环境无误，基线应与 90.76% 同量级（随机波动 ±1pp 内）。
+
+---
+
+## 7. 生产推理与人工审核
+
+```bash
+# 1) 05 原始抽取 CSV → 推理 JSONL + pairs 映射（笛卡尔积；支持分片）
+python scripts/convert_cartesian_infer.py --csv <05_result.csv> --out data/infer_0921 \
+  --shard-id 0 --shard-total 10
+# 2) 分片批量分类（单卡；单卡约 2000 token/s、500 token/对；01-05 号文件建议 8-16 片）
+FILE_ID=02 SHARD_ID=0 SHARD_TOTAL=10 sbatch infer_0921_slurm.sh
+# 3) 结果回写（必须用同源 _pairs.csv 的原始 index 对齐）
+python scripts/parse_infer_result.py --pred output/infer_0921_02_shard0of10_pred.jsonl \
+  --pairs data/infer_0921_02_shard0of10_pairs.csv --out output/infer_0921_02_shard0of10_result.csv
+
+# 人工审核集（100 条）
+sbatch infer_human_eval_slurm.sh        # → output/human_eval_pred.jsonl
+python scripts/make_review_csv.py        # → output/人工审核_模型预测_100条.csv
+```
+
+> 说明：历史生产批次输入 `data/infer_0921_*.jsonl` 与证据句抽取线（`evidence_06_*.jsonl`、`infer_evidence_*.sh`、`build_evidence_input.py`、`merge_evidence.py`、`integrate_evidence.py`）**未随本仓库提供**（属于独立推理产品线/大文件），需要时从原版 `/home/mayue/PathoAIDB` 复制。
+> 吞吐参考：单卡 A800 约 2000 token/s；06 号 44 万对约 25–30h；02 号 169 万对约 95–110h。新集群单作业上限 7 天，超过 72h 的分片任务可放宽时限。
+
+---
+
+## 8. 验收清单
+
+```bash
+python scripts/check_env.py                       # 1. 环境自检（11/11 PASS）
+python scripts/verify_model.py                    # 2. 权重 CRC32_ALL_OK
+# 3. GPU 节点 import + CUDA（见 §2.4）
+# 4. 权重推理冒烟（2 条）
+srun --partition=a800-8 --gres=gpu:a800:1 --cpus-per-task=4 --time=00:10:00 \
+  bash -c 'export PATH=$HOME/run/qwen_conda/envs/qwen/bin:$PATH
+           swift infer --model ./Qwen3.8-27B-FP8 --load_data_args false \
+             --val_dataset <2条jsonl> --stream false --enable_thinking false \
+             --max_new_tokens 64 --temperature 0 --result_path output/smoke_pred.jsonl'
+wc -l data/gold_test.jsonl data/test.jsonl        # 5. 数据 3680 / 2569
+sbatch train_lora_slurm.sh                        # 6. 基线训练
+OUTROOT=./output/Qwen3.8-27B-lora sbatch eval_slurm.sh   # 7. 基线评估
 ```
 
 ---
 
-## 6. 推理方案
-
-### 6.1 测试集评估（验证效果用）
-
-```bash
-# 金标准测试集（3680 条，PMID 切分无泄漏，真实泛化指标）
-ADAPTER_DIR=./output/.../checkpoint-XXX \
-TEST_DATA=./data/gold_test.jsonl \
-RESULT=./output/gold_pred_mix3.jsonl \
-sbatch eval_1008_slurm.sh
-
-# 普通测试集（2569 条，与训练同源，偏高约 2 pp）
-TEST_DATA=./data/test.jsonl sbatch eval_1008_slurm.sh
-```
-
-指标：`calc_acc.py` 打印准确率、各类召回、混淆矩阵；`calc_full_metrics.py` 反算 P/R/F1 与 macro/weighted 汇总：
-
-```bash
-python scripts/calc_full_metrics.py mix:output/gold_pred_mix3_detail.jsonl
-```
-
-验收基线（金标准 3680 条）：
-
-| 版本 | 准确率 | macro-F1 | weighted-F1 |
-|---|---|---|---|
-| 基座 checkpoint-1200 | 90.76% | 82.45% | 90.72% |
-| mix（当前最优） | **91.58%** | **83.18%** | **91.65%** |
-
-### 6.2 生产批量推理（百万级 pair）
-
-```bash
-# 单文件（06 号 44 万对，单卡 A800 约 25–30 h）
-FILE_ID=06 sbatch infer_0921_slurm.sh
-
-# 大文件必须分片，否则超出 72 h 上限
-for i in $(seq 0 9); do FILE_ID=02 SHARD_ID=$i SHARD_TOTAL=10 sbatch infer_0921_slurm.sh; done
-```
-
-吞吐参考：约 500 token/pair，单卡 A800 约 2000 token/s。01–05 号单卡需 65–110 h，建议 8–16 片。
-
-### 6.3 证据句抽取（用基座，不加载 LoRA）
-
-```bash
-# 注意：脚本内不传 --adapters，max_new_tokens 256
-sbatch infer_evidence_4labels_slurm.sh
-sbatch infer_evidence_2labels_slurm.sh
-```
-
-### 6.4 结果解析链路
-
-```bash
-python scripts/split_infer_jsonl.py ...                       # 大输入切分
-python scripts/parse_infer_result.py --pred <pred.jsonl> \
-       --pairs <pairs.csv> --out <result.csv>                 # 预测回写 PMID/病原体/疾病
-python scripts/merge_evidence.py ...                          # 证据句合并
-python scripts/integrate_evidence.py ...                      # 整合为 xlsx（带 PMID 校验）
-```
-
-`--pairs` 必须与输入 JSONL 同源生成；`index` 字段的错位会导致 PMID 与摘要不匹配（本项目踩过，务必用原始 index 而非重新编号）。
-
-### 6.5 提速选项：合并 LoRA + vLLM
-
-```bash
-bash merge_lora.sh                    # 输出 BF16 全量模型（约 55 GB）
-WITH_VLLM=1 bash setup.sh             # 安装 vllm（可选）
-```
-
-合并后可用 vLLM 做高吞吐批量推理，千万级 pair 场景吞吐可提升 5–10 倍。单次评估不必合并。
-
----
-
-## 7. 验收清单
-
-```bash
-python scripts/check_env.py                        # 1. 环境
-python -c "import fla, liger_kernel, deepspeed; print('ok')"   # 2. 关键内核
-ls Qwen3.8-27B-FP8/*.safetensors | wc -l           # 3. 权重 82
-wc -l data/gold_test.jsonl data/test.jsonl         # 4. 数据 3680 / 2569
-sbatch eval_1008_slurm.sh                          # 5. 复现 90.76% 基线
-```
-
-第 5 步能复现 `90.76%` 即说明新集群环境完全等价，可以开始训练新版本。
-
----
-
-## 8. 常见问题
+## 9. 常见问题
 
 | 现象 | 处理 |
 |---|---|
-| `fla` 导入报 Python 版本错 | 必须 Python 3.12 |
-| 训练 OOM 在 `chunk_gated_delta_rule_bwd` | 降 `max_length` 或换 141 GB 卡，勿加卡 |
-| `flash-attn` 编译失败 | `SKIP_FLASH_ATTN=1`，用 `sdpa` |
-| `swift: command not found` | `conda activate qwen`；Slurm 脚本会自动定位环境 python |
-| 推理输出乱码/类别解析失败 | 确认 `--max_new_tokens 64`、`temperature 0`，用 `parse_infer_result.py` 的标准标签表 |
-| Slurm 找不到分区 | `sinfo` 查真实分区名，改 `#SBATCH --partition` |
-| 多卡 NCCL 卡死 | 按集群文档设 `NCCL_IB_HCA` / `NCCL_SOCKET_IFNAME` |
+| 登录节点 `import fla/deepspeed` 报 `0 active drivers` | 正常（无 GPU），到计算节点验证 |
+| `import deepspeed` 报 `Parameter partition_sizes has unsupported type list[int]` | 未打 deepspeed 补丁 → 运行 `python scripts/env_patches/fix_deepspeed_torch26_schema.py` |
+| 加载权重报 `AttributeError: 'NoneType' object has no attribute 'get'` | 未打 transformers 补丁 → 运行 `python scripts/env_patches/fix_transformers_fp8_tp_plan.py` |
+| 训练 OOM 在 `chunk_gated_delta_rule_bwd` | 降 `MAX_LENGTH`（1024→768→512）；不要加卡 |
+| `swift: command not found` | `source ~/run/qwen_conda/etc/profile.d/conda.sh && conda activate qwen` |
+| `swift --version` 报 KeyError | ms-swift 4.5.2 CLI 自身 bug；用 `swift sft --help` 验证入口即可 |
+| Slurm 找不到分区 | `sinfo` 查实际分区；本项目默认 `a800-2`（2 卡训练）/`a800-8`（单卡评估/推理） |
+| 计算节点 pip 装不了包 | 计算节点无外网，所有安装必须在登录节点做 |
+| 推理结果乱码/解析失败 | 确认 `--max_new_tokens 64 --temperature 0 --enable_thinking false`；用 `calc_acc.py`/`parse_infer_result.py` 的标准标签表 |
+| 首次推理很慢（~1 分钟） | Triton/fla 内核 JIT 编译，正常；批量推理前可先 warm-up |
+| Triton 提示版本低于建议 | 版本矩阵锁定 triton 3.2.0，仅告警无害 |
+| 需要 flash-attn 加速 | 默认 sdpa 即可；如需安装需 nvcc（`/opt/app/cuda/13.2/bin`），注意与 torch cu124 的 ABI 风险 |
+| 需要 DeepSpeed | 本项目纯 DDP，不启用；若强行 zero*_offload 需 nvcc 且未验证 |
 
 ---
 
-## 9. 一句话流程
+## 10. 旧集群 → 新集群差异对照
 
-解压源码 → `bash setup.sh`（或离线安装）→ 放权重 → `check_env.py` → `sbatch eval_1008_slurm.sh` 复现 90.76% → `sbatch train_lora_mix3_*.sh` → 用新 checkpoint 跑 `gold_test` → `calc_full_metrics.py` 对比 91.58%。
+| 旧集群 | 新集群（本仓库已适配） |
+|---|---|
+| `hp_a800`（2×A800 80GB） | `a800-2`（gpu6，2×A800 80GB）；或用 `a800-8` 申请 2 卡 |
+| `gpu_h200`（141GB）/ `gpu_h100`（80GB） | 无 H200/H100；统一 A800 80GB，mix3 用 `max_length=1024`（OOM 则 512）|
+| `hp_a800` 单卡评估 | `a800-8` 单卡（可与训练并行） |
+| A100 152 卡分区 | 本集群 `a100-8` 为 **A100 40GB**，不能训 27B；仅训练用 A800 |
+| 环境 `~/run/qwen_conda/envs/qwen` | 同路径复用（`setup.sh` 会装到该位置）|
+| 作业时限 72h | 最长 7 天（脚本 time 已按任务设置 2–72h）|
+| 旧 checkpoint-1200 / 737 | 不用；从零重训（脚本自动选新最优 ckpt）|
+| 旧 Windows 数据路径 `d:/Object/BigModel/data` | 仓库内 `./data`（相对脚本目录），原始 silver 数据在 `/home/mayue/PathoAIDB_silver-standard_data` |
+| 旧 `eval_1008_slurm.sh` | 改名 `eval_slurm.sh`（默认 gold_test + 自动选 ckpt）|
+
+---
+
+## 11. 一句话流程
+
+`bash setup.sh`（环境 + 补丁）→ `python scripts/verify_model.py`（权重）→ `sbatch train_lora_slurm.sh`（基线）→ `sbatch train_lora_mix_slurm.sh`（mix）→ `sbatch eval_slurm.sh`（gold_test 评估）→ 视效果决定 mix2/mix3 或新数据实验。

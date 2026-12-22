@@ -19,9 +19,9 @@
 | **E0** | 基座 zero-shot 参考线 | `BASE_ONLY=1`（无 adapter） | `data_v2/test.jsonl` | — | ✅ 完成（job 1500320） |
 | **E1** | v2 纯摘要基线（核心对照） | `configs/v2_baseline_1gpu.yaml`（= `v2_baseline.yaml`，仅 grad_accum 16→32） | `data_v2/train.jsonl` | seed 42；LR 1e-4；rank 8；2 epoch；early stop | 🔄 排队/运行中（job 1500343） |
 | **E4a** | 类别平衡：弱类过采样到 ≥1200 | `configs/v2_bal_floor1200_1gpu.yaml` | `data_v2/train_bal_floor1200.jsonl`（24,375 对） | E1 + 平衡数据 | 🔄 排队/运行中（job 1500344） |
-| **E4b** | 类别平衡：轻度过采样 ≥900 / 强平衡 ≥2000 | `configs/v2_bal_floor{900,2000}.yaml` | `train_bal_floor{900,2000}.jsonl`（22,404 / 30,162 对） | 过采样强度 | ⏳ 待定（视 E4a val 结果） |
+| **E4b** | 类别平衡：轻度过采样 ≥900 / 强平衡 ≥2000 | `configs/v2_bal_floor{900,2000}_1gpu.yaml` | `train_bal_floor{900,2000}.jsonl`（22,404 / 30,162 对） | 过采样强度 | 🔄 已提交（job 1500376 / 1500377，排队） |
 | **E5** | 选模/早停验证 | 复用 E1/E4 的 val 曲线（`logging.jsonl`） | — | eval_loss vs val Macro-F1 | 🔄 随 E1/E4 自动产出 |
-| **E7a** | 随机性稳定性 | `configs/v2_baseline_seed43.yaml` | `data_v2/train.jsonl` | seed 43 | ⏳ 待运行 |
+| **E7a** | 随机性稳定性 | `configs/v2_baseline_seed43_1gpu.yaml` | `data_v2/train.jsonl` | seed 43 | 🔄 已提交（job 1500378，排队） |
 | **E7b** | 学习率 | `configs/v2_lr5e-5.yaml` | `data_v2/train.jsonl` | LR 5e-5 | ⏳ 待运行 |
 | **E7c** | LoRA rank | `configs/v2_rank16.yaml` | `data_v2/train.jsonl` | rank 16（alpha 32） | ⏳ 待运行 |
 | **E3** | 审核过滤口径对照（train-only 增广） | `configs/v2_audit_all*.yaml` | `data_v2/train_audit_all.jsonl`（22,974 对 = clean train 20,239 + 审核未通过对 2,735；val/test 不变） | 更多数据 vs 噪声 | ⏳ 待定（低优先） |
@@ -86,4 +86,16 @@
 | smoke | 1500316/1500341 | `configs/smoke_test.yaml` | 1×A800 | 12-22 14:56–15:14 | checkpoint-75 | 0.6422 | 60 条子集 0.7916（仅链路验证） |
 | base_eval (E0) | 1500320 | `BASE_ONLY=1` | 1×A800 | 12-22 14:58–15:25 | — | — | `reports/v2/scorecard_E0_base_zero_shot.md` |
 | E1 | 1500343 | `configs/v2_baseline_1gpu.yaml` | 1×A800 | 12-22 15:1x– | — | — | `output/eval_v2_baseline/` |
-| E4a | 1500344 | `configs/v2_bal_floor1200_1gpu.yaml` | 1×A800 | 12-22 15:1x– | — | — | `output/eval_v2_bal_floor1200/` |
+| E4a | 1500344 | `configs/v2_bal_floor1200_1gpu.yaml` | 1×A800 | 12-22 15:13 提交（排队） | — | — | `output/eval_v2_bal_floor1200/` |
+| E4b-900 | 1500376 | `configs/v2_bal_floor900_1gpu.yaml` | 1×A800 | 12-22 15:33 提交（排队） | — | — | `output/eval_v2_bal_floor900/` |
+| E4b-2000 | 1500377 | `configs/v2_bal_floor2000_1gpu.yaml` | 1×A800 | 12-22 15:33 提交（排队） | — | — | `output/eval_v2_bal_floor2000/` |
+| E7a | 1500378 | `configs/v2_baseline_seed43_1gpu.yaml` | 1×A800 | 12-22 15:33 提交（排队） | — | — | `output/eval_v2_baseline_seed43/` |
+
+---
+
+## 5. 集群调度备忘（2026-12-22 15:30）
+
+- A800 分区全部满载（gpu1/gpu3/gpu4 各 8/8、gpu6 2/2 被占）；当前排队 5 个 1 卡作业（E1/E4a/E4b×2/E7a）。
+- 预计 E1/E4a 于 12-23 03:14/03:24 前后（leexyue 12h 作业结束）开跑，各约 12.5–14h；E4b/E7a 可能在 12-23 09:22（T4mid 结束）或 10:21（qwen 结束）开跑。
+- 单卡训练时长估计：E1 ~12.4h 训练 + ~1.1h 验证（6×200 step，每次 2,819 条生成式评估约 10.5min）+ 加载/保存 ≈ 14h。
+- 后续计划：E1/E4a 完成后先跑 test 评测（各 ~26min/卡），据 val 曲线决定是否补充 E7b(LR 5e-5)/E7c(rank16)/E3(审核增广) 等实验；最终对最佳模型出统一 Scorecard 并归档 `reports/v2/`。

@@ -14,8 +14,11 @@ import json
 import sys
 from collections import Counter, defaultdict
 
-LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
-          "机制研究", "否定", "益生菌", "无法判定", "干预验证"]
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from constants import LABELS
+
 
 
 def load(path):

@@ -10,8 +10,11 @@ import re
 import sys
 from collections import Counter
 
-LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
-          "机制研究", "否定", "益生菌", "无法判定", "干预验证"]
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from constants import LABELS, PARSE_FAIL, clean_response, parse_label
+
 
 
 def read_jsonl(path):
@@ -24,23 +27,8 @@ def read_jsonl(path):
     return items
 
 
-def clean(resp):
-    if not resp:
-        return ""
-    s = str(resp)
-    s = re.sub(r"<think>.*?</think>", "", s, flags=re.S)
-    s = re.sub(r"<\|.*?\|>", "", s)
-    return s.strip().strip("\"'「」『』` ").strip()
 
 
-def map_label(resp):
-    s = clean(resp)
-    if s in LABELS:
-        return s
-    hits = [l for l in LABELS if l in s]
-    if hits:
-        return max(hits, key=len)
-    return "__解析失败__"
 
 
 def main():
@@ -67,10 +55,10 @@ def main():
         print(f"[警告] 真值 {len(golds)} 条, 预测 {len(preds)} 条, 按前 {n} 条对齐")
 
     gold = golds[:n]
-    mapped = [map_label(p) for p in preds[:n]]
+    mapped = [parse_label(p) for p in preds[:n]]
 
     correct = sum(1 for g, p in zip(gold, mapped) if g == p)
-    parse_fail = sum(1 for p in mapped if p == "__解析失败__")
+    parse_fail = sum(1 for p in mapped if p == PARSE_FAIL)
 
     print(f"样本数: {n}, 正确: {correct}, 准确率: {correct / n:.4f}")
     if parse_fail:

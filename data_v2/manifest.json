@@ -1,0 +1,160 @@
+{
+ "format": "pathoaidb_v2",
+ "created_at": "2026-12-22 14:50:05",
+ "git_commit": "24f5576b2a31b50c618b24919cfa68813ba8116d",
+ "git_dirty": true,
+ "script": "scripts/build_data_v2.py",
+ "args": {
+  "silver_dir": "/home/mayue/PathoAIDB_silver-standard_data",
+  "data_dir": "/home/mayue/PathoAIDB_Optimized_Version/data",
+  "out_dir": "/home/mayue/PathoAIDB_Optimized_Version/data_v2",
+  "tokenizer": "/home/mayue/PathoAIDB_Optimized_Version/Qwen3.8-27B-FP8/tokenizer.json",
+  "seed": 42,
+  "split": [
+   0.7,
+   0.1,
+   0.2
+  ],
+  "min_test_per_class": 100,
+  "audit_policy": "clean",
+  "no_write": false
+ },
+ "pool": {
+  "pairs": 29097,
+  "pmids": 13201,
+  "label_dist": {
+   "无明确定论": 17319,
+   "转述结论": 2972,
+   "共存案例": 2582,
+   "人群统计": 1507,
+   "提示性关联": 1003,
+   "机制研究": 720,
+   "否定": 812,
+   "益生菌": 1050,
+   "无法判定": 609,
+   "干预验证": 523
+  },
+  "source_dist": {
+   "silver_10000_3": 7445,
+   "silver_5000_1": 3130,
+   "ten_class_train": 8567,
+   "ten_class_test": 1052,
+   "silver_4000_1": 3277,
+   "silver_5000_2": 3060,
+   "ten_class_dev": 1113,
+   "human_1028": 439,
+   "human_1101": 333,
+   "human_1008": 681
+  },
+  "dedup": {
+   "pre_dedup_pairs": 49949,
+   "unique_keys": 29097,
+   "duplicate_keys_collapsed": 20852,
+   "same_label_dup_keys": 15679,
+   "conflict_keys": 261
+  }
+ },
+ "token_stats": {
+  "n": 29097,
+  "min": 133,
+  "p50": 455,
+  "p90": 643,
+  "p95": 727,
+  "p99": 957,
+  "max": 9495,
+  "mean": 476.3,
+  "gt512": 9265,
+  "gt1024": 237,
+  "gt1280": 117,
+  "gt1536": 68
+ },
+ "inputs": {
+  "标注结果_新体系_含原文10000_3.csv": {
+   "size": 216708225,
+   "md5": "1e22faf95b266a1b3ddb1bc427dff3ce"
+  },
+  "标注结果_4000条_1.csv": {
+   "size": 87120124,
+   "md5": "84f372090803ee1b454a5237aae15e00"
+  },
+  "标注结果_新体系_含原文5000_1.csv": {
+   "size": 109259969,
+   "md5": "b2f31bf317b67fbec0cd1844069388b7"
+  },
+  "标注结果_新体系_含原文5000_2.csv": {
+   "size": 109286506,
+   "md5": "7ac0478b014b4f60aec9bee7e1903b7d"
+  },
+  "manual_1008.xlsx": {
+   "size": 322574,
+   "md5": "6b9a7d4151e0df16a30da98861f2b611"
+  },
+  "1028_integrated.xlsx": {
+   "size": 211119,
+   "md5": "f3d66ae221fda8a516af989554997fc4"
+  },
+  "1101_labeled.xlsx": {
+   "size": 151281,
+   "md5": "1dce1a675197aba4e49f2b3d6417226e"
+  },
+  "ten_class_train.csv": {
+   "size": 35995589,
+   "md5": "53bba974ad12cfd4092c7a3eb58308a8"
+  },
+  "ten_class_dev.csv": {
+   "size": 4574524,
+   "md5": "51c2d4d04266d9a2378ab2a8c1b95e4e"
+  },
+  "ten_class_test.csv": {
+   "size": 4510835,
+   "md5": "8fd70b5f80ee652514857804bb99fe6d"
+  }
+ },
+ "outputs": {
+  "train.jsonl": {
+   "size": 46415979,
+   "md5": "9928c93aea76ec6571006eb15b5d8c2b",
+   "sha256": "29c47b7fceb38b53a1562ca2df6b67b3723f8b9baf51b886fb1091fc8ab2b084"
+  },
+  "val.jsonl": {
+   "size": 6324526,
+   "md5": "d269e11b16de37c21e253782050702d8",
+   "sha256": "cc2efeeefcd36741610f50eb17886cd4fd7fd842b6f6ae319d54e533b4b0f2a0"
+  },
+  "test.jsonl": {
+   "size": 13624355,
+   "md5": "bdd890476d270572397d27dffe1908b1",
+   "sha256": "6fa91f1328f2fd943c4d4437f57a25235d17c0518cbf053cc59849b4da50824f"
+  },
+  "train_meta.jsonl": {
+   "size": 12274982,
+   "md5": "06cdc8a0004635cefa8723f5b5413cba",
+   "sha256": "52f2989035ed3f2b7228c4490c48fa51d541c65fff2370ad7ee4c3be0de904b0"
+  },
+  "val_meta.jsonl": {
+   "size": 1699952,
+   "md5": "26d121853b1433b4b1539ad147e8b52c",
+   "sha256": "6878359c4890cd3fad4b6c2b931a15a70275e1dc171f868b85ab570638b5bf93"
+  },
+  "test_meta.jsonl": {
+   "size": 3676245,
+   "md5": "7d5e5d0eea6acf684297998123c620d3",
+   "sha256": "74f5aa76526631463cc332575064ce1b583d18a05de1b031f85116d59953f0fb"
+  },
+  "pool.jsonl": {
+   "size": 67857363,
+   "md5": "132be6202ce5d7a3c06b8613c119b797",
+   "sha256": "ef3c1890bb3f08e2f840de22b7de12fcdadb4b963c50108b3183508b8305cd5a"
+  },
+  "conflicts.jsonl": {
+   "size": 76178,
+   "md5": "6531df406a07bb494c19896efde8d4c4",
+   "sha256": "c101e74777327bffd0284632c94bed31c9f79ea219713350eb0a6f4780c6fe66"
+  },
+  "split_manifest.json": {
+   "size": 237883,
+   "md5": "b87e5e71c8f18589927247d888f5b705",
+   "sha256": "733a0f2e50db9349b1a06fdd54b6b01bb0f6e000af7e90d7ad98848df70677f4"
+  }
+ }
+}

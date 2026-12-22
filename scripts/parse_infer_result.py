@@ -27,30 +27,18 @@ import re
 import sys
 from collections import Counter
 
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from constants import LABELS, PARSE_FAIL, clean_response, parse_label
+
 csv.field_size_limit(10 ** 9)
 sys.stdout.reconfigure(encoding="utf-8")
 
-LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
-          "机制研究", "否定", "益生菌", "无法判定", "干预验证"]
 
 
-def clean(resp):
-    if not resp:
-        return ""
-    s = str(resp)
-    s = re.sub(r"<think>.*?</think>", "", s, flags=re.S)
-    s = re.sub(r"<\|.*?\|>", "", s)
-    return s.strip().strip("\"'「」『』` ").strip()
 
 
-def map_label(resp):
-    s = clean(resp)
-    if s in LABELS:
-        return s
-    hits = [l for l in LABELS if l in s]
-    if hits:
-        return max(hits, key=len)
-    return "__解析失败__"
 
 
 def read_pred(path):
@@ -129,8 +117,8 @@ def main():
             hdr.append("摘要")
         w.writerow(hdr)
         for pmid, p, d, resp in aligned:
-            lab = map_label(resp)
-            if lab == "__解析失败__":
+            lab = parse_label(resp)
+            if lab == PARSE_FAIL:
                 n_fail += 1
                 status = "解析失败"
             else:

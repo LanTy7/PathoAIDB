@@ -17,33 +17,20 @@ import os
 import re
 import sys
 
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from constants import LABELS, PARSE_FAIL, clean_response, parse_label
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "随机抽样_未入数据集_100条.json")
 PRED = os.path.join(ROOT, "data", "human_eval_pred.jsonl")
 OUT = os.path.join(ROOT, "output", "人工审核_模型预测_100条.csv")
 
-LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
-          "机制研究", "否定", "益生菌", "无法判定", "干预验证"]
 
 
-def clean(resp):
-    if not resp:
-        return ""
-    s = str(resp)
-    if "</think>" in s:
-        s = s.split("</think>", 1)[1]
-    s = re.sub(r"<\|.*?\|>", "", s)
-    return s.strip().strip("\"'「」『』` ").strip()
 
 
-def map_label(resp):
-    s = clean(resp)
-    if s in LABELS:
-        return s
-    hits = [l for l in LABELS if l in s]
-    if hits:
-        return max(hits, key=len)
-    return "__解析失败__"
 
 
 def read_preds(path):
@@ -108,8 +95,8 @@ def main():
         w.writerow(["序号", "PMID", "标题", "病原体", "疾病", "模型预测",
                     "摘要", "人工判断", "备注"])
         for i, (it, pi) in enumerate(zip(items, [preds[k] for k in order]), 1):
-            label = map_label(pi["raw"])
-            if label == "__解析失败__":
+            label = parse_label(pi["raw"])
+            if label == PARSE_FAIL:
                 parse_fail += 1
             w.writerow([
                 i,
@@ -128,7 +115,7 @@ def main():
         print(f"[WARN] {parse_fail} 条预测未能解析出类别, 请看 CSV 中「模型预测」列")
     print("\n抽查前 3 行 (人工核对摘要与预测是否对应):")
     for i, (it, pi) in enumerate(list(zip(items, [preds[k] for k in order]))[:3], 1):
-        print(f"  [{i}] PMID {it.get('PMID')}: {map_label(pi['raw'])}")
+        print(f"  [{i}] PMID {it.get('PMID')}: {parse_label(pi['raw'])}")
         print(f"      摘要: {(it.get('摘要') or '')[:60]}...")
     print("\n审核完成后统计: 人工判断列填 对/错, 可用 Excel 筛选计数")
 

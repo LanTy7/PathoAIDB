@@ -11,24 +11,19 @@
 import json
 import os
 
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from constants import LABELS, SYSTEM, USER_TMPL
+from constants import PLACEHOLDER
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SRC = os.path.join(ROOT, "data", "随机抽样_未入数据集_100条.json")
 DST = os.path.join(ROOT, "data", "human_eval_100.jsonl")
 
-LABELS = ["无明确定论", "转述结论", "共存案例", "人群统计", "提示性关联",
-          "机制研究", "否定", "益生菌", "无法判定", "干预验证"]
 
-SYSTEM = "你是一个病原体与疾病关系分类助手，根据文献摘要判断指定病原体与指定疾病之间的关系类型。"
 
-USER_TMPL = (
-    "请判断以下文献摘要中，病原体与疾病之间的关系类型。\n\n"
-    "病原体：{pathogen}\n"
-    "疾病：{disease}\n"
-    "文献摘要：{text}\n\n"
-    "关系类型从以下10类中选择：{labels}\n\n"
-    "只输出一个类别名称，不要输出任何其他内容。"
-)
 
 
 def main():
@@ -47,7 +42,7 @@ def main():
                     {"role": "user", "content": USER_TMPL.format(
                         pathogen=pathogen, disease=disease, text=text,
                         labels="、".join(LABELS))},
-                    {"role": "assistant", "content": "待人工判断"},
+                    {"role": "assistant", "content": PLACEHOLDER},
                 ]
             }
             fout.write(json.dumps(rec, ensure_ascii=False) + "\n")

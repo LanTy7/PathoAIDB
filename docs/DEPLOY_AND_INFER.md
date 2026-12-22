@@ -7,6 +7,30 @@
 
 ---
 
+## v2 主流程速查（2026-12-22 新增，推荐）
+
+> 背景与决策见 [OPTIMIZATION_CHANGES.md](OPTIMIZATION_CHANGES.md)，实验记录见 [EXPERIMENTS_V2.md](EXPERIMENTS_V2.md)。
+> 本文档下文 §2–§8 的部署/环境/推理/人工审核仍适用；**训练与评测的默认入口已切换为 v2**（旧 `train_lora*.sh`/`eval_slurm.sh`/`gold_test` 保留为 legacy 对照）。
+
+| 项目 | v2 主流程 | legacy（仅历史对照） |
+|---|---|---|
+| 数据集 | `data_v2/`（29,097 对纯摘要；train/val/test = 20,239/2,819/6,039；全局 PMID 重切 70/10/20，test 锁） | `data/`（含标题+`[E1]/[E2]`、gold_test 与 ten_class 重叠） |
+| 训练 | `sbatch train/train_v2_slurm.sh`（YAML：`configs/*.yaml`；val Macro-F1 早停/选模；seed=42；left 截断） | `sbatch train/train_lora_slurm.sh`（无早停/无 seed，按 eval_loss 选模） |
+| 评测 | `sbatch eval/eval_v2_slurm.sh`（自动选 best ckpt；`BASE_ONLY=1` 基座；Scorecard：Macro-F1/Acc + CI + McNemar + 分层 + 混淆） | `sbatch eval/eval_slurm.sh`（gold_test，仅硬标签） |
+| 门禁 | `python scripts/check_gates.py`（16 项） | — |
+| 重建数据 | `python scripts/build_data_v2.py`；`python scripts/build_train_variants.py` | `scripts/build_gold_split.py` 等 |
+
+```bash
+python scripts/check_gates.py
+sbatch train/train_v2_slurm.sh                                    # configs/v2_baseline.yaml（2×A800）
+sbatch eval/eval_v2_slurm.sh                                      # output/v2_baseline（v2 test）
+BASE_ONLY=1 OUTROOT=output/v2_baseline sbatch eval/eval_v2_slurm.sh   # 基座 zero-shot
+```
+
+下文 §3–§5 中与旧数据/旧脚本相关的命令请以本节 v2 入口为准；环境部署（§2）、生产推理（§6）与人工审核（§7）不变。
+
+---
+
 ## 0. 集群与目录概览
 
 | 项目 | 值 |
@@ -19,7 +43,7 @@
 | 作业时限 | 单作业最长 7 天；QoS `normal`；`gpas` 分区对 mayue 不可用 |
 | 内存调度 | `RealMemory=1` → 内存不参与调度，需自行估算避免节点 OOM |
 | conda 环境 | `~/run/qwen_conda/envs/qwen`（Python 3.12）；`/opt/app/anaconda3` 只读且为 3.8，不用 |
-| 工作目录 | 项目根 `PathoAIDB_Optimized_Version/`；权重 `./Qwen3.8-27B-FP8/`；输出 `./output/` |
+| 工作目录 | 项目根 `PathoAIDB_Optimized_Version/`；权重 `./Qwen3.8-27B-FP8/`；输出 `./output/`；v2 数据 `./data_v2/`；训练配置 `./configs/` |
 
 > 所有 Slurm 脚本都假设 **在项目根目录执行 `sbatch`**（脚本内部 `cd "$SLURM_SUBMIT_DIR"`，使用 `./data/...`、`./Qwen3.8-27B-FP8` 等相对路径）。
 

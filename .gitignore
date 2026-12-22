@@ -17,6 +17,13 @@ data/*
 !data/gold_md5.txt
 !data/test_fixed_changes.csv
 
+# ---- v2 数据（大文件不入 Git；仅保留 manifest / 审计 / 冲突记录，便于复现与 test 锁）----
+data_v2/*
+!data_v2/audit_report.md
+!data_v2/manifest.json
+!data_v2/split_manifest.json
+!data_v2/conflicts.jsonl
+
 # ---- 训练输出 / 日志 / 监控 ----
 output/*
 !output/.gitkeep

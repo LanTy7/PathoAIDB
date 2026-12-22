@@ -1,0 +1,57 @@
+# ============================================================================
+# 冒烟测试配置（验证 v2 训练/评估链路：自定义 macro_f1 指标 + 生成式验证 + 早停 + best 模型加载）
+# 使用 400 条分层训练子集 + 160 条分层验证子集（data_v2/_smoke，由 scripts 临时生成，不入 Git）
+# 用法:
+#   NPROC_PER_NODE=1 torchrun --nproc_per_node=1 --master_port=29531 scripts/sft_with_metrics.py configs/smoke_test.yaml
+# ============================================================================
+model: ./Qwen3.8-27B-FP8
+tuner_type: lora
+lora_rank: 8
+lora_alpha: 32
+target_modules: all-linear
+
+dataset: ./data_v2/_smoke/train.jsonl
+val_dataset: ./data_v2/_smoke/val.jsonl
+output_dir: ./output/_smoke_test
+load_from_cache_file: true
+
+torch_dtype: bfloat16
+attn_impl: sdpa
+gradient_checkpointing: true
+use_liger_kernel: true
+add_non_thinking_prefix: true
+loss_scale: ignore_empty_think
+
+num_train_epochs: 1
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4
+learning_rate: 0.0001
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+max_length: 1024
+truncation_strategy: left
+group_by_length: true
+seed: 42
+data_seed: 42
+
+predict_with_generate: true
+max_new_tokens: 16
+temperature: 0
+eval_metric: macro_f1
+metric_for_best_model: macro_f1
+greater_is_better: true
+load_best_model_at_end: true
+eval_strategy: steps
+eval_steps: 25
+save_strategy: steps
+save_steps: 25
+save_total_limit: 3
+early_stop_interval: 2
+logging_steps: 2
+report_to: tensorboard
+
+dataset_num_proc: 2
+dataloader_num_workers: 2
+model_name: my-model
+model_author: my-team

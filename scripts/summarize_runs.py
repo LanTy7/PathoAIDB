@@ -53,12 +53,21 @@ def load_run(run_dir):
             info["argv"] = m.get("argv", [])
         except Exception:
             pass
-    # 训练 val 曲线
-    logs = sorted(glob.glob(os.path.join(run_dir, "v*", "logging.jsonl")))
+    # 训练 val 曲线：优先最新 checkpoint 的 trainer_state.json（含 step）；回退 logging.jsonl
     evals = []
-    if logs:
-        info["logging"] = logs[-1]
-        for h in read_jsonl(logs[-1]):
+    ckpt_dirs = [p for p in glob.glob(os.path.join(run_dir, "**", "checkpoint-*"), recursive=True)
+                 if os.path.isdir(p) and os.path.basename(p).rsplit("-", 1)[-1].isdigit()]
+    ckpt_dirs.sort(key=lambda p: int(os.path.basename(p).rsplit("-", 1)[-1]))
+    state_used = False
+    for ckpt in reversed(ckpt_dirs):
+        st_p = os.path.join(ckpt, "trainer_state.json")
+        if not os.path.isfile(st_p):
+            continue
+        try:
+            st = json.load(open(st_p, encoding="utf-8"))
+        except Exception:
+            continue
+        for h in st.get("log_history", []):
             if "eval_macro_f1" in h:
                 evals.append({
                     "step": h.get("step"), "macro_f1": h["eval_macro_f1"],
@@ -66,6 +75,32 @@ def load_run(run_dir):
                     "parse_fail_rate": h.get("eval_parse_fail_rate"),
                     "eval_loss": h.get("eval_loss"), "runtime": h.get("eval_runtime"),
                 })
+        if evals:
+            info["state"] = st_p
+            info["best_model_checkpoint"] = st.get("best_model_checkpoint")
+            info["best_metric"] = st.get("best_metric")
+            state_used = True
+            break
+    if not state_used:
+        logs = sorted(glob.glob(os.path.join(run_dir, "v*", "logging.jsonl")))
+        if logs:
+            info["logging"] = logs[-1]
+            for h in read_jsonl(logs[-1]):
+                if "eval_macro_f1" in h:
+                    step = None
+                    gs = h.get("global_step/max_steps")
+                    if isinstance(gs, str) and "/" in gs:
+                        try:
+                            step = int(gs.split("/")[0])
+                        except Exception:
+                            step = None
+                    evals.append({
+                        "step": step if step is not None else h.get("step"),
+                        "macro_f1": h["eval_macro_f1"],
+                        "accuracy": h.get("eval_accuracy"), "weighted_f1": h.get("eval_weighted_f1"),
+                        "parse_fail_rate": h.get("eval_parse_fail_rate"),
+                        "eval_loss": h.get("eval_loss"), "runtime": h.get("eval_runtime"),
+                    })
     info["evals"] = evals
     if evals:
         best = max(evals, key=lambda e: (e["macro_f1"], e["accuracy"] or 0))
@@ -113,6 +148,8 @@ def main():
     for d in run_dirs:
         if os.path.isdir(d):
             runs.append(load_run(d))
+        else:
+            print(f"[WARN] run 目录不存在，跳过: {d}")
     if not runs:
         raise SystemExit("[ERROR] 未找到任何 run 目录")
 

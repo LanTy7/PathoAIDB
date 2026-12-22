@@ -137,7 +137,7 @@ sbatch train/train_lora_slurm.sh   # 旧 data/train.jsonl；已不作为主流�
 | 训练有 val Macro-F1 早停/选模、seed、显式截断、run 元数据 | ✅ | `sft_with_metrics.py`、`configs/v2_baseline.yaml`、`run_meta.json`（待 PoC 与正式 run 实测确认） |
 | 模板一致性/无泄漏/数据完整性门禁 + CI | ✅ | `check_gates.py` 16 项通过；`.github/workflows/ci.yml` |
 | 旧 legacy 数据/脚本未被破坏 | ✅ | `gold_test/gold_dev` md5 校验通过；`csv2jsonl`/`clean_1101` 回归一致 |
-| 基线/平衡/seed 等实验与最终 test 报告 | ⏳ | 见 `docs/EXPERIMENTS_V2.md`（训练中/待补） |
+| 基线/平衡/seed 等实验与最终 test 报告 | 🔄 | E0 基座 zero-shot 已出（Acc 38.57% / Macro-F1 30.91%）；E1/E4a 训练已提交；见 `docs/EXPERIMENTS_V2.md` |
 
 ---
 

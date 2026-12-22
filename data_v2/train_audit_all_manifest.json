@@ -1,0 +1,59 @@
+{
+ "format": "pathoaidb_v2_train_audit_all",
+ "base": "data_v2/train.jsonl",
+ "holdout_pmids": 3961,
+ "holdout_texts": 3961,
+ "silver_rejected_pairs_raw": 19638,
+ "dropped": {
+  "holdout_pmid": 4928,
+  "holdout_text": 0,
+  "already_in_clean_pool": 10774
+ },
+ "extra_dedup": {
+  "pre_dedup_pairs": 3936,
+  "unique_keys": 2735,
+  "duplicate_keys_collapsed": 1201,
+  "same_label_dup_keys": 886,
+  "conflict_keys": 6
+ },
+ "extra_conflicts": 6,
+ "clean_train_pairs": 20239,
+ "extra_pairs_added": 2735,
+ "train_total_pairs": 22974,
+ "label_dist": {
+  "无明确定论": 13859,
+  "转述结论": 2221,
+  "共存案例": 1868,
+  "人群统计": 1236,
+  "提示性关联": 760,
+  "机制研究": 556,
+  "否定": 671,
+  "益生菌": 934,
+  "无法判定": 477,
+  "干预验证": 392
+ },
+ "added_label_dist": {
+  "无明确定论": 1790,
+  "转述结论": 128,
+  "共存案例": 55,
+  "人群统计": 207,
+  "提示性关联": 82,
+  "机制研究": 59,
+  "否定": 128,
+  "益生菌": 200,
+  "无法判定": 66,
+  "干预验证": 20
+ },
+ "added_sources": {
+  "silver_4000_1": 2585,
+  "silver_10000_3": 98,
+  "silver_5000_2": 35,
+  "silver_5000_1": 17
+ },
+ "leak_checks": {
+  "added_pmid_in_holdout": 0,
+  "added_text_in_holdout": 0,
+  "added_pmid_in_clean_train": 79
+ },
+ "note": "val/test 与 data_v2 完全一致；仅训练集加入银标审核未通过（audit!=是）且不与 val/test 共享 PMID/摘要的对"
+}

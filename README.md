@@ -23,7 +23,7 @@
 | 基座权重 | ✅ `./Qwen3.8-27B-FP8/`（82 文件 / 28.77 GiB，CRC32 通过，1×A800 冒烟推理通过）|
 | **v2 数据** | ✅ `./data_v2/`：**29,097 对 / 13,201 PMID**（纯摘要）；train/val/test = **20,239 / 2,819 / 6,039**；泄漏检查全 0；test 锁入 `split_manifest.json`（不进 Git 的大文件由脚本重建）|
 | **v2 评测/训练/门禁** | ✅ `eval_scorecard.py`、`sft_with_metrics.py`、`check_gates.py`（16 项全过）、YAML 配置、`train_v2_slurm.sh`、`eval_v2_slurm.sh`；小规模 GPU 冒烟通过（宏 F1 指标/早停/best ckpt/交叉核对一致）|
-| **v2 训练实验** | ⏳ 进行中：E1 基线（seed 42）、E4 平衡变体、base zero-shot 对照；结果记录于 [docs/EXPERIMENTS_V2.md](docs/EXPERIMENTS_V2.md) |
+| **v2 训练实验** | 🔄 E0 基座 zero-shot 完成（Acc 38.57% / Macro-F1 30.91%）；E1 基线、E4a 平衡变体已提交（集群满载排队中）；进度/结果记录于 [docs/EXPERIMENTS_V2.md](docs/EXPERIMENTS_V2.md) |
 | 旧数据/旧流程 | ✅ 保留只读（`data/` 约 277MB；`gold_test` md5 通过）；仅作历史对照 |
 | Git | ✅ `main` 分支已推送至 GitHub（`origin`）；提交作者 `LanTy7` |
 

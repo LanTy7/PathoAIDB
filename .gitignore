@@ -23,6 +23,8 @@ data_v2/*
 !data_v2/manifest.json
 !data_v2/split_manifest.json
 !data_v2/conflicts.jsonl
+!data_v2/train_variants_manifest.json
+!data_v2/train_audit_all_manifest.json
 
 # ---- 训练输出 / 日志 / 监控 ----
 output/*

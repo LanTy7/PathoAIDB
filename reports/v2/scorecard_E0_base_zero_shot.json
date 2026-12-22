@@ -1,0 +1,177 @@
+{
+ "title": "PathoAIDB v2 评测 Scorecard",
+ "test": "/home/mayue/PathoAIDB_Optimized_Version/data_v2/test.jsonl",
+ "meta": "/home/mayue/PathoAIDB_Optimized_Version/data_v2/test_meta.jsonl",
+ "n_test": 6039,
+ "labels": [
+  "无明确定论",
+  "转述结论",
+  "共存案例",
+  "人群统计",
+  "提示性关联",
+  "机制研究",
+  "否定",
+  "益生菌",
+  "无法判定",
+  "干预验证"
+ ],
+ "baseline": "v2_baseline_base",
+ "runs": [
+  {
+   "name": "v2_baseline_base",
+   "path": "./output/eval_v2_baseline_base/test_pred.jsonl",
+   "metrics": {
+    "n": 6039,
+    "correct": 2329,
+    "accuracy": 0.38565987746315616,
+    "macro_f1": 0.3090580399356201,
+    "weighted_f1": 0.44345749742435925,
+    "mcc": 0.28795844012016525,
+    "parse_fail": 0,
+    "parse_fail_rate": 0.0,
+    "per_class": {
+     "无明确定论": {
+      "support": 3608,
+      "precision": 0.9176005273566249,
+      "recall": 0.3858093126385809,
+      "f1": 0.543219512195122
+     },
+     "转述结论": {
+      "support": 586,
+      "precision": 0.8,
+      "recall": 0.15699658703071673,
+      "f1": 0.2624821683309558
+     },
+     "共存案例": {
+      "support": 512,
+      "precision": 0.34709193245778613,
+      "recall": 0.361328125,
+      "f1": 0.35406698564593303
+     },
+     "人群统计": {
+      "support": 328,
+      "precision": 0.17905405405405406,
+      "recall": 0.3231707317073171,
+      "f1": 0.23043478260869568
+     },
+     "提示性关联": {
+      "support": 229,
+      "precision": 0.0771235018238666,
+      "recall": 0.6462882096069869,
+      "f1": 0.1378026070763501
+     },
+     "机制研究": {
+      "support": 153,
+      "precision": 0.20356612184249628,
+      "recall": 0.8954248366013072,
+      "f1": 0.33171912832929784
+     },
+     "否定": {
+      "support": 188,
+      "precision": 0.3577023498694517,
+      "recall": 0.7287234042553191,
+      "f1": 0.4798598949211909
+     },
+     "益生菌": {
+      "support": 215,
+      "precision": 0.5346534653465347,
+      "recall": 0.5023255813953489,
+      "f1": 0.5179856115107915
+     },
+     "无法判定": {
+      "support": 119,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+     },
+     "干预验证": {
+      "support": 101,
+      "precision": 0.22857142857142856,
+      "recall": 0.2376237623762376,
+      "f1": 0.23300970873786409
+     }
+    },
+    "ci": {
+     "accuracy_ci": [
+      0.3736,
+      0.3981
+     ],
+     "macro_f1_ci": [
+      0.2953,
+      0.3241
+     ],
+     "weighted_f1_ci": [
+      0.4306,
+      0.4563
+     ]
+    },
+    "align": {
+     "n_pred": 6039,
+     "n_test": 6039,
+     "aligned": 6039,
+     "message_checked": 6039,
+     "message_mismatch": 0
+    },
+    "stratified": {
+     "all": {
+      "n": 6039,
+      "accuracy": 0.38565987746315616,
+      "macro_f1_present": 0.3090580399356201,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "unseen_pair": {
+      "n": 1659,
+      "accuracy": 0.38637733574442434,
+      "macro_f1_present": 0.29397987296108596,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "seen_pair": {
+      "n": 4380,
+      "accuracy": 0.38538812785388127,
+      "macro_f1_present": 0.3146770443247462,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "multi_pair": {
+      "n": 4724,
+      "accuracy": 0.3871718882303133,
+      "macro_f1_present": 0.303204371470471,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "single_pair": {
+      "n": 1315,
+      "accuracy": 0.38022813688212925,
+      "macro_f1_present": 0.3160190642936248,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "len_lt512": {
+      "n": 4060,
+      "accuracy": 0.3692118226600985,
+      "macro_f1_present": 0.3078275303746509,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "len_512_1024": {
+      "n": 1955,
+      "accuracy": 0.41687979539641945,
+      "macro_f1_present": 0.30865294049046915,
+      "n_classes_present": 10,
+      "parse_fail": 0
+     },
+     "len_ge1024": {
+      "n": 24,
+      "accuracy": 0.625,
+      "macro_f1_present": 0.1935483870967742,
+      "n_classes_present": 5,
+      "parse_fail": 0
+     }
+    }
+   }
+  }
+ ],
+ "comparisons": []
+}

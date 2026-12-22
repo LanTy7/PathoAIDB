@@ -448,3 +448,16 @@ squeue -u $USER ; sacct -S today ; seff <jobid>
 ```
 
 > 注：以上为新集群迁移后的目标命令；当前脚本内的分区名、Python 路径需按第 6.3 节先改造。
+
+---
+
+## 8. v2 流程（2026-12-22 起，主流程）
+
+> 背景与决策：[docs/OPTIMIZATION_CHANGES.md](docs/OPTIMIZATION_CHANGES.md)；实验记录：[docs/EXPERIMENTS_V2.md](docs/EXPERIMENTS_V2.md)。
+
+- **数据**：`data_v2/`（29,097 对 / 13,201 PMID，纯摘要；train/val/test = 20,239/2,819/6,039，全局 PMID+摘要簇分层 70/10/20，test 锁）。由 `scripts/build_data_v2.py` 从银标 4 表（审核通过=是）+ `data/ten_class_*.csv` + 人工批次 1008/1028/1101 重建；同 seed 重建产物字节一致（已校验）。
+- **评测**：`scripts/eval_scorecard.py`（Acc/Macro-F1/Weighted-F1/MCC + bootstrap 95% CI + McNemar + 分类别/混淆/分层/parse 失败）；`reports/v2/` 归档；E0 基座 zero-shot：Acc 38.57% / Macro-F1 30.91% / MCC 0.2880。
+- **训练**：`configs/*.yaml` + `scripts/sft_with_metrics.py`（注册 `macro_f1` 生成式验证指标）+ `train/train_v2_slurm.sh`；val Macro-F1 早停/选模（`early_stop_interval=2`，`load_best_model_at_end=true`）；seed=42；`truncation_strategy=left`、`max_length=1024`；`run_meta.json` 记录 git/配置/数据锁。
+- **评估**：`eval/eval_v2_slurm.sh`（单 run）、`eval/eval_v2_batch_slurm.sh`（多 run 顺序推理 + 统一对比 Scorecard + 基座）；`BASE_ONLY=1` 基座 zero-shot。
+- **门禁与自测**：`python scripts/check_gates.py`（16 项：语法/模板/数据/泄漏/test 锁/legacy md5）；`python scripts/selftest_v2.py`（55 项：解析/归一/切分不变量/Scorecard 手算/McNemar/CLI/pick_best_ckpt/YAML 展开）；CI 跑门禁+自测。
+- **旧流程**：`data/`、`gold_*`、`train_lora*.sh`、`eval_slurm.sh` 保留为 legacy 对照；旧 gold_test 有 2,351/3,680 对已落入 v2 train，旧指标不可与 v2 直接比较。

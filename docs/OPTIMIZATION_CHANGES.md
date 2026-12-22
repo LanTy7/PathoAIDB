@@ -67,6 +67,10 @@ v2 用「**纯摘要统一数据池 + 全局 PMID 冻结切分 + Macro-F1 选模
 | `configs/v2_baseline.yaml`、`configs/v2_bal_floor{900,1200,2000}.yaml`、`configs/smoke_test.yaml` | 训练配置（YAML 驱动） |
 | `train/train_v2_slurm.sh` | v2 训练 Slurm 脚本（torchrun 启动，`CONFIG=`/`NPROC_PER_NODE=` 可覆盖） |
 | `eval/eval_v2_slurm.sh` | v2 评测 Slurm 脚本（最优 ckpt 或 `BASE_ONLY=1` 基座；scorecard 输出） |
+| `eval/eval_v2_batch_slurm.sh` | 多 run 顺序推理 + 统一对比 Scorecard（含基座 zero-shot；`SKIP_EXISTING=1` 复用预测） |
+| `scripts/selftest_v2.py` | 55 项组件自测（CI 运行） |
+| `scripts/summarize_runs.py` | 汇总 val 曲线（trainer_state）与 test Scorecard |
+| `scripts/build_train_audit_all.py` | E3：训练集加入审核未通过对（val/test 不变） |
 | `.github/workflows/ci.yml` | CI：语法 + 模板一致性门禁（不含数据） |
 | `data_v2/{audit_report.md,manifest.json,split_manifest.json,conflicts.jsonl}` | 数据版本/审计/冲突记录（入 Git；大 jsonl 不入 Git） |
 | `docs/EXPERIMENTS_V2.md` | v2 实验记录（配置 → val/test 指标 → 结论） |
@@ -137,6 +141,9 @@ sbatch train/train_lora_slurm.sh   # 旧 data/train.jsonl；已不作为主流�
 | 训练有 val Macro-F1 早停/选模、seed、显式截断、run 元数据 | ✅ | `sft_with_metrics.py`、`configs/v2_baseline.yaml`、`run_meta.json`（待 PoC 与正式 run 实测确认） |
 | 模板一致性/无泄漏/数据完整性门禁 + CI | ✅ | `check_gates.py` 16 项通过；`.github/workflows/ci.yml` |
 | 旧 legacy 数据/脚本未被破坏 | ✅ | `gold_test/gold_dev` md5 校验通过；`csv2jsonl`/`clean_1101` 回归一致 |
+| 数据构建可复现 | ✅ | 同 seed 重建到临时目录，train/val/test/meta/pool/conflicts 及 split_manifest 关键字段**字节一致** |
+| 组件自测（不依赖 GPU） | ✅ | `python scripts/selftest_v2.py`：**55 项全过**（解析/归一/去重仲裁/切分不变量/Scorecard 手算/McNemar/CLI/pick_best_ckpt/YAML 展开） |
+| 生成式指标与保存的预测一致 | ✅ | 冒烟 `predict.jsonl` 复算 acc=0.6438、macro-F1=0.6422，与训练日志 `eval_accuracy/eval_macro_f1` 完全一致 |
 | 基线/平衡/seed 等实验与最终 test 报告 | 🔄 | E0 基座 zero-shot 已出（Acc 38.57% / Macro-F1 30.91%）；E1/E4a 训练已提交；见 `docs/EXPERIMENTS_V2.md` |
 
 ---

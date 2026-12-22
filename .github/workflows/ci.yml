@@ -13,5 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: 安装自测依赖（numpy / pyyaml）
+        run: pip install numpy pyyaml
       - name: 门禁检查（语法 + 模板一致性；数据不入库，跳过数据门禁）
         run: python scripts/check_gates.py --skip-data
+      - name: v2 组件自测（不依赖 GPU / 大数据）
+        run: python scripts/selftest_v2.py
